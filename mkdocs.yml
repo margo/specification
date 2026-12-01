@@ -9,13 +9,15 @@ nav:
           - specification/identity/svids.md
           - specification/identity/tls-requirements.md
           - specification/identity/trust-bundle-and-discovery.md
+          - specification/identity/credential-provisioning.md
           - specification/identity/identity-lifecycle.md
           - specification/identity/wfm-identity-profile.md
           - specification/identity/identity-security-considerations.md
           - specification/identity/trust-bundle-api-swagger.md
       - Margo Management Interface:
           - specification/margo-management-interface/api-requirements-and-security.md
-          - specification/margo-management-interface/device-capabilities.md
+          - specification/margo-management-interface/profiles.md
+          - specification/margo-management-interface/profile-mapping.md
           - specification/margo-management-interface/desired-state.md
           - specification/margo-management-interface/deployment-status.md
           - specification/margo-management-interface/management-interface-swagger.md
