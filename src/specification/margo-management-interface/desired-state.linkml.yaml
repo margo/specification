@@ -90,6 +90,8 @@ classes:
           Describes the configured parameters applied via the end-user.
           Defined as a map where each key is the parameter name matching a parameter defined in the ApplicationDescription
           (e.g., `mysqlDatabase:`, `greeting:`, `idpName:`, `myAppEndpoint:`); unrecognized keys are ignored.
+          The map contains only resolved parameters. If a parameter has neither a user-provided value nor a default value in the ApplicationDescription,
+          the Workload Fleet Manager MUST omit it from the map and MUST NOT include it with a `null` or data type-specific empty value.
         range: Parameter
         required: true
         multivalued: true
