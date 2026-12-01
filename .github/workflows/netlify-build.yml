@@ -19,5 +19,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Netlify Build
-        run: |
-          curl -X POST https://api.netlify.com/build_hooks/693fe3e255604a01bc2165a9
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: curl --fail-with-body -X POST -d '{}' "$NETLIFY_BUILD_HOOK"
