@@ -57,7 +57,7 @@ classes:
           Defined as a map where each key is the user-defined parameter name (e.g. `mysqlDatabase:`, `greeting:`, `idpName:`, `myAppEndpoint:`),
           and value would be Parameter object, i.e. map[string]Parameter. When generating a deployment specification, the Workload Fleet Manager (WFM) MUST use a user-provided value when available.
           If no user-provided value exists, the WFM MUST use the parameter's default value when defined. If neither a user-provided value nor a default value exists, the WFM MUST omit the parameter from the deployment specification.
-          The WFM SHOULD NOT serialize unresolved parameters as `null` or as datatype-specific empty values. See the [Parameter](#parameter-attributes) section below.
+          The WFM MUST NOT serialize unresolved parameters as `null` or as data type-specific empty values. See the [Parameter](#parameter-attributes) section below.
         range: Parameter 
         multivalued: true
         inlined: true
