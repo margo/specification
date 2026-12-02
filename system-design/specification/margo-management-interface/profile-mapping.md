@@ -2,28 +2,28 @@
 
 > **Important:** This page only documents the intent and is not an official part of the specification yet. Once we have identified real-world use cases where this mapping is required, we will define the official mapping schema and language.
 
-Under certain use cases, it may be necessary for the workload fleet manager to understand what a [profile](./profiles.md) characteristic property means. Profile characteristics are defined in such a way as to allow for deployment technology specifications to be added or updated without requiring changes to the workload fleet manager implementation. This means we don't want to require workload fleet manager to have to understand the characteristic schemas in order to use them for matching workloads to workload targets.
+Under certain use cases, it may be necessary for the workload fleet manager to understand what a [profile](./profiles.md) characteristic property means. Profile characteristics are defined in such a way as to allow for deployment technology specifications to be added or updated without requiring changes to the workload fleet manager implementation. This means we don't want to require workload fleet manager to have to understand the characteristic schemas in order to use them for matching workloads to Workload Targets.
 
 ## Route and HTTP Methods
 
 ```http
-PUT    /api/v1/profile/mapping/{targetName}
-DELETE /api/v1/profile/mapping/{targetName}
+PUT    /api/v1/profile/mapping/{workloadTargetId}
+DELETE /api/v1/profile/mapping/{workloadTargetId}
 ```
 
 ### Route Parameters
 
 |Parameter | Type | Required? | Description|
 |----------|------|-----------|------------|
-| {workloadTargetId} | string | Y | The unique identifier of the workload target reporting the profile mapping.|
+| {workloadTargetId} | string | Y | The unique identifier of the Workload Target reporting the profile mapping.|
 
 Requests MUST use the following format: `{workloadTargetId}[/{workloadTargetId}]`
 
 - The top-level `workloadTargetId` is required.
-- The subsequent `workloadTargetId` is required when reporting mappings for a child workload target profile.
+- The subsequent `workloadTargetId` is required when reporting mappings for a child Workload Target profile.
 - `workloadTargetId` MUST include only unreserved characters as specified in [RFC3986](https://www.rfc-editor.org/rfc/rfc3986#section-2.3).
 
-The workload target profile must be registered before reporting the profile mapping.
+The Workload Target profile must be registered before reporting the profile mapping.
 
 ### Response Codes
 
@@ -34,7 +34,7 @@ The workload target profile must be registered before reporting the profile mapp
 | 204 No Content | The mapping document was deleted successfully. |
 | 400 Bad Request | PUT: Malformed request body. |
 | 403 Forbidden | The request is not authorized by the workload fleet manager's local policy (for example, the client relationship has been retired; see [Authorization](../identity/wfm-identity-profile.md#authorization)). |
-| 404 Not Found | PUT: No profile was found for the client for the given `workloadTargetId` or `workloadTargetId/workloadTargetId`<br/> DELETE: No workload target with the given `workloadTargetId` was found for the client. |
+| 404 Not Found | PUT: No profile was found for the client for the given `workloadTargetId` or `workloadTargetId/workloadTargetId`<br/> DELETE: No Workload Target with the given `workloadTargetId` was found for the client. |
 | 422 Unprocessable Content | Request body includes a semantic error.  |
 
 ## Request Body Attributes

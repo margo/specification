@@ -80,7 +80,7 @@ which defines the [desired state](../margo-management-interface/desired-state.md
 
 {%- if c.name.startswith("DeploymentProfile") %}
 
-The deployment profile `key` identifies the deployment technology the workload deployment supports. At a minimum, a workload fleet manager MUST evaluate the equivalent of an `Exists` expression of the `key` against the available workload targets [profile](../margo-management-interface/profiles.md) characteristics. A workload fleet manager MUST NOT use white- or black-box deployment technology filtering to restrict eligible workload targets based on the deployment profile's key. Only this `key` property is used to determine the workload's  supported deployment technology. Any keys included in the placement constraints match expressions are not used for deployment technology determination.
+The deployment profile `key` identifies the deployment technology the workload deployment supports. At a minimum, a workload fleet manager MUST evaluate the equivalent of an `Exists` expression of the `key` against the available Workload Targets [profile](../margo-management-interface/profiles.md) characteristics. A workload fleet manager MUST NOT use white- or black-box deployment technology filtering to restrict eligible Workload Targets based on the deployment profile's key. Only this `key` property is used to determine the workload's  supported deployment technology. Any keys included in the placement constraints match expressions are not used for deployment technology determination.
 
 #### Helm Exceptions
 
@@ -99,14 +99,14 @@ Your Helm based application MUST NOT rely on the following Helm functions:
 
 {%- if c.name.startswith("PlacementConstraints") %}
 
-Workload fleet manager implementations MAY choose to implement additional placement constraint matching. If implemented, the workload fleet manager MUST evaluate the deployment profile's placement constraints before selecting a workload target using the match expression rules defined below.
+Workload fleet manager implementations MAY choose to implement additional placement constraint matching. If implemented, the workload fleet manager MUST evaluate the deployment profile's placement constraints before selecting a Workload Target using the match expression rules defined below.
 
 ### Match expression rules
 
 The following rules MUST be applied when performing rule matching:
 
 ```
-eligible workload targets =
+eligible Workload Targets =
     OR over each matchExpressions rule set in placementConstraints:
       AND over each match expression in the rule set
 ```
@@ -197,7 +197,7 @@ For the `ContainsAll` and `ContainsAny` operators:
 
 Evaluates to true when at least one array element satisfies all conditions specified in `itemSelector.matchExpressions`. All expressions within the `itemSelector` are combined using AND logic for the characteristic's property array elements.
 
-Example: Match a workload target that has at least one GPU peripheral manufactured by NVIDIA:
+Example: Match a Workload Target that has at least one GPU peripheral manufactured by NVIDIA:
 
 ```yaml
 placementConstraints:
@@ -219,7 +219,7 @@ placementConstraints:
 
 Evaluates to true when at least one array element satisfies any condition specified in `itemSelector.matchExpressions`. Expressions within the `itemSelector` are combined using OR logic for the characteristic's property array elements.
 
-Example: Match a workload target that has at least one peripheral that is either a GPU or a camera:
+Example: Match a Workload Target that has at least one peripheral that is either a GPU or a camera:
 
 ```yaml
 placementConstraints:
@@ -255,7 +255,7 @@ placementConstraints:
             values: ["gpu"]
 ```
 
-This evaluates to true only when the workload target vendor matches **AND** the workload target has at least one GPU peripheral.
+This evaluates to true only when the Workload Target vendor matches **AND** the Workload Target has at least one GPU peripheral.
 
 - Multiple `matchExpressions` rule sets are OR'd together. For example:
 
@@ -277,7 +277,7 @@ placementConstraints:
             values: ["gpu"]
 ```
 
-This evaluates to true if the workload target vendor matches **OR** the workload target has at least one GPU peripheral.
+This evaluates to true if the Workload Target vendor matches **OR** the Workload Target has at least one GPU peripheral.
 
 {%- endif %}
 
@@ -347,7 +347,7 @@ An example of an `ApplicationDescription` defining [deployment profiles](#deploy
 
 > **Note:** See the [Custom Deployment Technologies](../extensibility/custom-deployment-technologies.md) page for additional details.
 
-An application and workload target supplier MAY support custom deployment technologies by defining a vendor-specific deployment technology specification which details the deployment characteristics required to support a deployment technology that has not been defined by the Margo community.
+An application and Workload Target supplier MAY support custom deployment technologies by defining a vendor-specific deployment technology specification which details the deployment characteristics required to support a deployment technology that has not been defined by the Margo community.
 
 ## Specification extensions
 
