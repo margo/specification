@@ -629,7 +629,7 @@ components:
       type: object
       description: >-
         A component within a deployment profile. Uses the unified ComponentProperties
-        shape — both Helm and Compose components share the same OCI coordinate structure.
+        shape — all deployment technology components share the same OCI coordinate structure.
       required: [name, properties]
       patternProperties:
         '^x-[a-z][a-z0-9-]*-extensions$':
@@ -685,8 +685,7 @@ components:
         key:
           type: string
           description: >-
-            Defines the deployment technology key for this deployment profile, e.g. `margo.org/deployment/helm`
-            or `margo.org/deployment/compose`.
+            Defines the deployment technology key for this deployment profile. See the applicable deployment technology specification for details on the key to use for the intended deployment technology.
         components:
           type: array
           items: 

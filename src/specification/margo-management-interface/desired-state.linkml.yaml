@@ -49,13 +49,12 @@ classes:
     attributes:
       name:
         description: >-
-          When deploying to Kubernetes, the manifests name.
           The name is chosen by the Workload Fleet Management vendor and is not displayed anywhere.
         required: true
         range: string
         rank: 10
       namespace:
-        description: When deploying to Kubernetes, the namespace the manifest is added under. The namespace is chosen by the Workload Fleet Management vendor.
+        description: The namespace the manifest is added under. The namespace is chosen by the Workload Fleet Management vendor.
         required: true
         range: string
         rank: 20
@@ -118,28 +117,6 @@ classes:
       - key
       - components
       - x-placeholder-extensions
-
-  HelmDeploymentProfile:
-    is_a: DeploymentProfile
-    rank: 40
-    slot_usage:
-      key:
-        equals_string: "margo.org/deployment/helm"
-        rank: 10
-      components:
-        range: HelmComponent
-        rank: 20
-
-  ComposeDeploymentProfile:
-    is_a: DeploymentProfile
-    rank: 40
-    slot_usage:
-      key:
-        equals_string: "margo.org/deployment/compose"
-        rank: 10
-      components:
-        range: ComposeComponent
-        rank: 20
 
   PlacementConstraints:
     description: >-
@@ -391,20 +368,11 @@ classes:
     slots:
       - x-placeholder-extensions
 
-  HelmComponent:
-    is_a: Component
-    rank: 50
-
-  ComposeComponent:
-    is_a: Component
-    rank: 50
-
   ComponentProperties:
     rank: 82
     description: >-
       Typed component properties providing OCI coordinates
       and optional deployment behavior settings.
-      Used by both Helm and Compose deployment technologies.
     attributes:
       repository:
         description: >-
@@ -431,8 +399,6 @@ classes:
       wait:
         description: >-
           Whether to wait for component installation to complete before proceeding.
-          For Helm: waits until the release is deployed.
-          For Compose: waits until all containers reach running state.
           Default is true. Only applies when multiple components are provided.
         range: boolean
         required: false
@@ -483,9 +449,9 @@ classes:
 slots:
   key:
     description: >-
-      Defines the deployment technology key for this deployment profile (e.g., `margo.org/deployment/helm`
-      or `margo.org/deployment/compose`), copied unchanged from the selected application description
-      deployment profile.
+     Defines the deployment technology key for this deployment profile.
+     See the applicable deployment technology specification for details on the key to use for the intended deployment technology.
+     The device will install the components in the same order they are listed in the application description file.
     range: string
     required: true
     rank: 10

@@ -14,35 +14,9 @@ All workload hosting devices MUST provide the following characteristics:
 - At least one supported workload runtime
 - An OTEL collector
 
+See the deployment technology specification pertaining to the deployment technology the workload target supports for additional details on what is required by the workload target.
+
 > Note: See [Profile](../margo-management-interface/profiles.md) for the supported deployment technologies.
-
-## Helm-enabled Device Requirements
-
-Devices supporting the Helm deployment technology, MUST provide the following additional components:
-
-- Ability to deploy Helm charts
-- Kubernetes orchestration platform
-
-### Helm deployment approaches
-
-Applications can be deployed as Helm charts using either Helm [version 3](https://helm.sh/docs/v3/topics/charts) or [version 4](https://helm.sh/docs/topics/charts) using Chart APIVersion v2 only.
-
-Margo does not dictate how devices deploy workloads packaged as Helm charts. A device vendor may choose a deployment approach that either interacts with the Kubernetes API (such as `helm install`) or an approach that renders the helm templates and applies the templates (such as `helm template` or Kustomization). In order to facility this choice, certain Helm functions are not support. See the [Helm exceptions](../applications/application-description.md#helm-exceptions) for more details.
-
-#### Probationary support for `.Capabilities.APIVersions.Has` function
-
-**Feedback Wanted:** We are looking for feedback on supporting this function. If you are using a deployment method that does not support passing the list of Kubernetes APIs out of band, please let us know.
-
-If a device vendor chooses a deployment approach that does not interact with the Kubernetes API, the list of Kuberentes APIs available in the cluster MUST be provided out-of-band. This is supported by a variety of tooling such as the Helm GO SDK, `helm template` command, Kustomization, and ArgoCD.
-
-
-## Compose-enabled Device Requirements
-
-Devices supporting the Compose deployment technology, MUST provide the following additional components:
-
-- Ability to deploy Compose files
-- An OCI container runtime, for example Docker or Podman
-
 
 ## Future Requirements
 
@@ -61,9 +35,3 @@ The following components are not currently required but are expected to be added
 
 - A policy agent
 - A device fleet management client
-
-     
-
-
-
-

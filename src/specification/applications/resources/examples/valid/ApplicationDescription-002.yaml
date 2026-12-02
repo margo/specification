@@ -20,9 +20,9 @@ metadata:
       - name: Northstar Industrial Applications
         site: http://northstar-ida.com
 deploymentProfiles:
-  - key: margo.org/deployment/helm
-    id: com-northstartida-digitron-orchestrator-helm-a
-    description: This allows to install / run the application as a Helm chart deployment.
+  - key: margo.org/deployment/example-a
+    id: com-northstartida-digitron-orchestrator-a
+    description: This allows to install / run the application as a an example deployment.
       The device where this application is installed needs to have a screen and a keyboard (as indicated in the required peripherals).
     components:
       - name: database-services
@@ -76,36 +76,35 @@ deploymentProfiles:
                 - property: /type
                   operator: In
                   values: ["ethernet", "bluetooth"]
-  - key: margo.org/deployment/compose
-    id: com-northstartida-digitron-orchestrator-compose-a
+  - key: margo.org/deployment/example-b
+    id: com-northstartida-digitron-orchestrator-b
     components:
-      - name: digitron-orchestrator-docker
+      - name: digitron-orchestrator-b
         properties:
-          repository: oci://northstarida.azurecr.io/compose/digitron-orchestrator
+          repository: oci://northstarida.azurecr.io/example/digitron-orchestrator
           revision: 1.0.9
 parameters:
   idpName:
     value: "test"
     targets:
       # Maps to deployment configuration param,
-      # e.g., helm install ... --set idp.name="test"
       - pointer: idp.name
         components: ["digitron-orchestrator"]
-      # Maps to environment variables, e.g., IDP_NAME=test docker compose ...
+      # Maps to environment variables, e.g., IDP_NAME=test
       - pointer: IDP_NAME
-        components: ["digitron-orchestrator-docker"]
+        components: ["digitron-orchestrator-b"]
   idpProvider:
     targets:
       - pointer: idp.provider
         components: ["digitron-orchestrator"]
       - pointer: IDP_PROVIDER
-        components: ["digitron-orchestrator-docker"]
+        components: ["digitron-orchestrator-b"]
   idpClientId:
     targets:
       - pointer: idp.clientId
         components: ["digitron-orchestrator"]
       - pointer: IDP_CLIENT_ID
-        components: ["digitron-orchestrator-docker"]
+        components: ["digitron-orchestrator-b"]
   idpUrl:
     targets:
       - pointer: idp.providerUrl
@@ -113,32 +112,32 @@ parameters:
       - pointer: idp.providerMetadata
         components: ["digitron-orchestrator"]
       - pointer: IDP_URL
-        components: ["digitron-orchestrator-docker"]
+        components: ["digitron-orchestrator-b"]
   adminName:
     targets:
       - pointer: administrator.name
         components: ["digitron-orchestrator"]
       - pointer: ADMIN_NAME
-        components: ["digitron-orchestrator-docker"]
+        components: ["digitron-orchestrator-b"]
   adminPrincipalName:
     targets:
       - pointer: administrator.userPrincipalName
         components: ["digitron-orchestrator"]
       - pointer: ADMIN_PRINCIPALNAME
-        components: ["digitron-orchestrator-docker"]
+        components: ["digitron-orchestrator-b"]
   pollFrequency:
     value: 30
     targets: 
       - pointer: settings.pollFrequency
         components: ["digitron-orchestrator", "database-services"]
       - pointer: POLL_FREQUENCY
-        components: ["digitron-orchestrator-docker"]
+        components: ["digitron-orchestrator-b"]
   siteId:
     targets:
       - pointer: settings.siteId
         components: ["digitron-orchestrator", "database-services"]
       - pointer: SITE_ID
-        components: ["digitron-orchestrator-docker"]
+        components: ["digitron-orchestrator-b"]
   cpuLimit:
     value: 1 
     targets:
