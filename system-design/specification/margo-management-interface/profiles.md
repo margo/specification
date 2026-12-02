@@ -1,8 +1,8 @@
 # Profiles
 
-Workload targets MUST provide the workload fleet management service with their characteristics for workloads to be [matched](../applications/application-description#placementconstraints-attributes) with appropriate workload targets. This is done by calling the `profile` endpoint. Reporting the workload target's profile is the first exchange a workload fleet manager client makes after provisioning and connecting to the workload fleet manager service.
+Workload Targets MUST provide the workload fleet management service with their characteristics for workloads to be [matched](../applications/application-description#placementconstraints-attributes) with appropriate Workload Targets. This is done by calling the `profile` endpoint. Reporting the Workload Target's profile is the first exchange a workload fleet manager client makes after provisioning and connecting to the workload fleet manager service.
 
-The reported profile represents the characteristics delegated exclusively to Margo for workload placement and reconciliation, and may not reflect a workload target's total physical capacity or characteristics. The mechanisms used to isolate, reserve, and preserve these resources for exclusive Margo use are implementation-specific and outside the scope of this specification.
+The reported profile represents the characteristics delegated exclusively to Margo for workload placement and reconciliation, and may not reflect a Workload Target's total physical capacity or characteristics. The mechanisms used to isolate, reserve, and preserve these resources for exclusive Margo use are implementation-specific and outside the scope of this specification.
 
 To ensure the workload fleet manager has the latest profile information, the workload fleet manager client MUST send updated profile information if any changes occur to the information originally provided (i.e., additional memory is added, GPU becomes allocated, etc.).
 
@@ -21,19 +21,19 @@ DELETE /api/v1/profile/{workloadTargetId}
 
 |Parameter | Type | Required? | Description|
 |----------|------|-----------|------------|
-| {workloadTargetId} | string | Y | The unique identifier of the workload target reporting the profile.|
+| {workloadTargetId} | string | Y | The unique identifier of the Workload Target reporting the profile.|
 
 Requests MUST use the following format: `{workloadTargetId}[/{workloadTargetId}]`
 
 - The top-level `workloadTargetId` is required.
-- The subsequent `workloadTargetId` is required when reporting profiles for a child workload target.
+- The subsequent `workloadTargetId` is required when reporting profiles for a child Workload Target.
 - `workloadTargetId` MUST include only unreserved characters as specified in [RFC3986](https://www.rfc-editor.org/rfc/rfc3986#section-2.3).
 
-Using multiple `workloadTargetId` values in the endpoint does not register multiple workload targets in a single request. The parent workload target's profile MUST be registered before registering child workload targets.
+Using multiple `workloadTargetId` values in the endpoint does not register multiple Workload Targets in a single request. The parent Workload Target's profile MUST be registered before registering child Workload Targets.
 
-The workload fleet manager client reporting the profile(s) is responsible for assigning and maintaining the workload target IDs used for each reported workload target profile.
+The workload fleet manager client reporting the profile(s) is responsible for assigning and maintaining the Workload Target IDs used for each reported Workload Target profile.
 
-Workload fleet managers MUST use the exact `workloadTargetId` or `workloadTargetId/workloadTargetId` route used to report the profile as the `metadata.deviceId` in the [ApplicationDeployment manifest](./desired-state#applicationdeployment-yaml-definition).
+Workload fleet managers MUST use the exact `workloadTargetId` or `workloadTargetId/workloadTargetId` route used to report the profile as the `metadata.workloadTargetId` in the [ApplicationDeployment manifest](./desired-state#applicationdeployment-yaml-definition).
 
 ### Response Codes
 
@@ -44,14 +44,14 @@ Workload fleet managers MUST use the exact `workloadTargetId` or `workloadTarget
 | 204 No Content | The profile document was deleted successfully. |
 | 400 Bad Request | PUT: Malformed request body. |
 | 403 Forbidden | The request is not authorized by the workload fleet manager's local policy (for example, the client relationship has been retired; see [Authorization](../identity/wfm-identity-profile.md#authorization)). |
-| 404 Not Found | PUT: No gateway was found for the client for the given child `workloadTargetId` (see [Gateways considerations](#gateways-considerations) for more details). <br/> DELETE: No workload target with the given `workloadTargetId` was found for the client. |
+| 404 Not Found | PUT: No gateway was found for the client for the given child `workloadTargetId` (see [Gateways considerations](#gateways-considerations) for more details). <br/> DELETE: No Workload Target with the given `workloadTargetId` was found for the client. |
 | 422 Unprocessable Content | Request body includes a semantic error.  |
 
 ## Request Body Attributes
 
 | Field      | Type            | Required?       | Description     |
 |------------|-----------------|-----------------|-----------------|
-| characteristics | characteristic[] | Y | List of characteristic entries composing the workload target's profile. Each key MUST occur at most once in the array. |
+| characteristics | characteristic[] | Y | List of characteristic entries composing the Workload Target's profile. Each key MUST occur at most once in the array. |
 | x-&lt;unique-name&gt;-extensions | map[string]interface{} | N | Allows addition of an arbitrary JSON object whose contents suppliers use to provide vendor-specific functionality beyond what is defined in the Margo specification. See the [Specification Extensions](#specification-extensions) section below for more details. |
 
 > **Note:** The individual deployment technology specifications will define which characteristics should be reported. For now, report whatever characteristics are applicable from the temporary [Common Characteristics](#common-characteristics) described below.
@@ -130,27 +130,27 @@ Workload fleet managers MUST use the exact `workloadTargetId` or `workloadTarget
 
 ### Opaque gateways
 
-A workload fleet manager client may represent multiple child-workload targets by reporting a single aggregate profile to the workload fleet manager. This type of profile is referred to as an opaque gateway. Opaque gateways report the combined characteristics of all the workload targets to the WFM as a single `profile`. Because the child-workload targets are not individually visible to the WFM, an opaque gateway is seen as a single workload target and reports the aggregated characteristics for all child-workload targets the gateway represents.
+A workload fleet manager client may represent multiple child Workload Targets by reporting a single aggregate profile to the workload fleet manager. This type of profile is referred to as an opaque gateway. Opaque gateways report the combined characteristics of all the Workload Targets to the WFM as a single `profile`. Because the child Workload Targets are not individually visible to the WFM, an opaque gateway is seen as a single Workload Target and reports the aggregated characteristics for all child Workload Targets the gateway represents.
 
-> Example: An opaque gateway has two child-workload targets. Each child-workload target has an ARM64 processor with 2 cores, 5 GB of memory, 32 GB of storage, and 1 Ethernet interface. The gateway will report a profile for 2 CPUs (arm64) with 2 cores each, 10 GB of memory, 64 GB of storage, and 2 Ethernet interfaces. Since the gateway supports the compose deploy technology on its child-workload target, it will report support for the `margo.org/deployment/compose` characteristic.
+> Example: An opaque gateway has two child Workload Targets. Each child Workload Target has an ARM64 processor with 2 cores, 5 GB of memory, 32 GB of storage, and 1 Ethernet interface. The gateway will report a profile for 2 CPUs (arm64) with 2 cores each, 10 GB of memory, 64 GB of storage, and 2 Ethernet interfaces. Since the gateway supports the compose deploy technology on its child Workload Target, it will report support for the `margo.org/deployment/compose` characteristic.
 
 ### See-thru gateways
 
-A workload fleet manager client may connect one or more child-workload targets to the workload fleet manager while allowing the workload fleet manager to see each workload target behind individually with its own `profile`. This type of representation is referred to as a **see-thru gateway**.
+A workload fleet manager client may connect one or more child Workload Targets to the workload fleet manager while allowing the workload fleet manager to see each Workload Target behind individually with its own `profile`. This type of representation is referred to as a **see-thru gateway**.
 
-A see-thru gateway uses the same `profile` schema as any other workload target — from a payload perspective, it is an ordinary workload target that also reports the workload targets behind it. Its conformance rules are relaxed, though: a see-thru gateway is not required to host workloads. The workload fleet manager infers the gateway relationship from the parent/child `workloadTargetId` hierarchy, which is typically most evident when the gateway reports no workload-hosting characteristics.
+A see-thru gateway uses the same `profile` schema as any other Workload Target — from a payload perspective, it is an ordinary Workload Target that also reports the Workload Targets behind it. Its conformance rules are relaxed, though: a see-thru gateway is not required to host workloads. The workload fleet manager infers the gateway relationship from the parent/child `workloadTargetId` hierarchy, which is typically most evident when the gateway reports no workload-hosting characteristics.
 
 #### How a see-thru gateway reports profiles
 
-A see-thru gateway MUST report its own profile and the profiles of each workload target it connects to the workload fleet manager:
+A see-thru gateway MUST report its own profile and the profiles of each Workload Target it connects to the workload fleet manager:
 
-1. Call the `profile` endpoint once for the gateway itself, then once for each workload target behind it.
-2. Encode the hierarchy in the `workloadTargetId` as a parent/child path in the route. For example, a gateway `gateway1` with two child-workload targets calls the endpoint three times, with `workloadTargetId`s of `profile/gateway1`, `profile/gateway1/targetA`, and `profile/gateway1/targetB`.
+1. Call the `profile` endpoint once for the gateway itself, then once for each Workload Target behind it.
+2. Encode the hierarchy in the `workloadTargetId` as a parent/child path in the route. For example, a gateway `gateway1` with two child Workload Targets calls the endpoint three times, with `workloadTargetId`s of `gateway1`, `gateway1/targetA`, and `gateway1/targetB`.
 3. Report the gateway's own profile **before** any child profiles. If the workload fleet manager receives a child profile first, it MUST reject the request with a `404 Not Found` response code.
 
 #### What the gateway reports about itself
 
-- If the Gateway hosts workloads, it should report all applicable characteristics to enable `ApplicationDefinition` match expressions to be matched with the workload target.
+- If the Gateway hosts workloads, it should report all applicable characteristics to enable `ApplicationDefinition` match expressions to be matched with the Workload Target.
 - If the Gateway does not host workloads, it reports a profile with an empty characteristics array since workloads will not need to be matched with the Gateway.
 
 #### Examples
@@ -219,10 +219,10 @@ A see-thru gateway MUST report its own profile and the profiles of each workload
     }
     ```
 
-- A See-thru gateway reporting a child workload target's profile to the workload fleet manager:
+- A See-thru gateway reporting a child Workload Target's profile to the workload fleet manager:
 
     ```http
-    PUT /api/v1/profile/gateway1/deviceA
+    PUT /api/v1/profile/gateway1/targetA
     ```
 
     ```json
@@ -279,10 +279,10 @@ A see-thru gateway MUST report its own profile and the profiles of each workload
     }
     ```
 
-- See-thru gateway informing the workload fleet manager to remove a child workload target's profile:
+- See-thru gateway informing the workload fleet manager to remove a child Workload Target's profile:
 
     ```http
-    DELETE /api/v1/profile/gateway1/deviceA
+    DELETE /api/v1/profile/gateway1/targetA
     ```
 
 ## Common Characteristics
@@ -297,9 +297,9 @@ Key: `margo.org/nameplate`
 
 | Field      | Type            | Required?       | Description     |
 |------------|-----------------|-----------------|-----------------|
-| vendor | string | Y | Defines the workload target's vendor. |
-| modelNumber | string | Y | Defines the workload target's model number. |
-| serialNumber | string | Y | Defines the workload target's serial number. |
+| vendor | string | Y | Defines the Workload Target's vendor. |
+| modelNumber | string | Y | Defines the Workload Target's model number. |
+| serialNumber | string | Y | Defines the Workload Target's serial number. |
 
 #### Nameplate Example
 
@@ -322,7 +322,7 @@ Key: `margo.org/resource/cpu`
 
 | Field      | Type            | Required?       | Description     |
 |------------|-----------------|-----------------|-----------------|
-| cores | number | Y | Defines how many cores the CPU has available. Specified as decimal units of CPU cores (e.g., 0.5 is half a core). This is defined by the workload target owner. |
+| cores | number | Y | Defines how many cores the CPU has available. Specified as decimal units of CPU cores (e.g., 0.5 is half a core). This is defined by the Workload Target owner. |
 | architecture | enum | N | Define the CPU's architecture. Must be `amd64`, `arm64` or `arm` |
 
 #### CPUs Example
@@ -350,7 +350,7 @@ Key: `margo.org/resource/memory`
 
 | Field      | Type            | Required?       | Description     |
 |------------|-----------------|-----------------|-----------------|
-| available | number | Y | The amount of memory, in Gibibytes, available for workloads to utilize on the workload target. |
+| available | number | Y | The amount of memory, in Gibibytes, available for workloads to utilize on the Workload Target. |
 
 #### Memory Example
 
@@ -371,7 +371,7 @@ Key: `margo.org/resource/storage`
 
 | Field      | Type            | Required?       | Description     |
 |------------|-----------------|-----------------|-----------------|
-| available | number | Y | The amount of storage, in Gibibytes, available for workloads to utilize on the workload target. |
+| available | number | Y | The amount of storage, in Gibibytes, available for workloads to utilize on the Workload Target. |
 
 #### Storage Example
 
@@ -386,7 +386,7 @@ Key: `margo.org/resource/storage`
 
 ### Peripherals
 
-Indicates the peripherals available on the workload target.
+Indicates the peripherals available on the Workload Target.
 
 Key: `margo.org/peripherals`
 
@@ -394,7 +394,7 @@ Key: `margo.org/peripherals`
 
 | Field      | Type            | Required?       | Description     |
 |------------|-----------------|-----------------|-----------------|
-| type | enum | Y | The type of peripheral available on the workload target. Must be `gpu`, `display`, `camera`, `microphone` or `speaker` |
+| type | enum | Y | The type of peripheral available on the Workload Target. Must be `gpu`, `display`, `camera`, `microphone` or `speaker` |
 | manufacturer | string | N | The name of the manufacturer. |
 | model | string | N | The model of the peripheral. |
 
@@ -416,7 +416,7 @@ Key: `margo.org/peripherals`
 
 ### Interfaces
 
-Indicates the interfaces available on the workload target.
+Indicates the interfaces available on the Workload Target.
 
 Key: `margo.org/interfaces`
 
@@ -424,7 +424,7 @@ Key: `margo.org/interfaces`
 
 | Field      | Type            | Required?       | Description     |
 |------------|-----------------|-----------------|-----------------|
-| type | enum | Y | The type of interfaces available on the workload target. Must be `ethernet`, `wifi`, `cellular`, `bluetooth`, `usb`, `canbus`, or `rs232` |
+| type | enum | Y | The type of interfaces available on the Workload Target. Must be `ethernet`, `wifi`, `cellular`, `bluetooth`, `usb`, `canbus`, or `rs232` |
 
 #### Interfaces Example
 
@@ -443,7 +443,7 @@ Key: `margo.org/interfaces`
 
 ### Services
 
-Indicates the services available on the workload target.
+Indicates the services available on the Workload Target.
 
 Key: `margo.org/services`
 
@@ -451,7 +451,7 @@ Key: `margo.org/services`
 
 | Field      | Type            | Required?       | Description     |
 |------------|-----------------|-----------------|-----------------|
-| otelCollector | boolean | Y | Reports whether an OpenTelemetry (OTEL) collector is present on the workload target. A workload target capable of hosting workloads MUST report `true`. |
+| otelCollector | boolean | Y | Reports whether an OpenTelemetry (OTEL) collector is present on the Workload Target. A Workload Target capable of hosting workloads MUST report `true`. |
 
 #### Services Example
 
@@ -466,7 +466,7 @@ Key: `margo.org/services`
 
 ### Compose Deployment Technology Support
 
-Indicates the workload target is capable of deploying Compose workloads.
+Indicates the Workload Target is capable of deploying Compose workloads.
 
 Key: `margo.org/deployment/compose`
 
@@ -485,7 +485,7 @@ Key: `margo.org/deployment/compose`
 
 ### Helm Deployment Technology Support
 
-Indicates the workload target is capable of deploying Helm workloads.
+Indicates the Workload Target is capable of deploying Helm workloads.
 
 Key: `margo.org/deployment/helm`
 
@@ -506,7 +506,7 @@ Key: `margo.org/deployment/helm`
 
 > **Note:** See the [Custom Deployment Technologies](../extensibility/custom-deployment-technologies.md) page for additional details.
 
-A workload target MAY support custom deployment technologies by defining a vendor-specific deployment technology specification which details the deployment characteristics required to support the deployment technology that has not been defined by the Margo community.
+A Workload Target MAY support custom deployment technologies by defining a vendor-specific deployment technology specification which details the deployment characteristics required to support the deployment technology that has not been defined by the Margo community.
 
 ## Specification Extensions
 
@@ -516,6 +516,6 @@ The `profile` payload supports the following specification extension scenarios:
 
 ### Collaboration between device and workload fleet manager suppliers
 
-For the device workload fleet manager clients to make use of specification extensions defined by a workload fleet manager supplier, the extension property MUST be added to the profile JSON document's [root](#request-body-attributes).
+For WFM Clients to make use of specification extensions defined by a workload fleet manager supplier, the extension property MUST be added to the profile JSON document's [root](#request-body-attributes).
 
 Workload fleet manager service implementations MUST ignore any unknown specification extensions. Importing a profile with unknown specification extensions MUST NOT fail because of the included specification extensions.

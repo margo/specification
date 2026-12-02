@@ -24,8 +24,8 @@ nav:
       - Applications:
           - specification/applications/application-description.md
           - specification/applications/application-registry.md
-      - Margo Devices:
-          - specification/margo-devices/device-requirements.md
+      - Workload Targets:
+          - specification/workload-targets/workload-target-requirements.md
       - Observability:
           - specification/observability/publishing-workload-observability-data.md
           - specification/observability/collecting-workload-observability-data.md
