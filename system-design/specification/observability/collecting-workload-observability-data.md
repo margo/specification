@@ -2,19 +2,11 @@
 
 For workload hosting devices there MUST be at least one OpenTelemetry collector deployed to collect the observability data required below. The Device owner MAY choose to deploy multiple OpenTelemetry collectors with each collector receiving different parts of the observability data required below as long as all required observability data is collected.
 
-The device owner MAY choose the deployment model they wish to follow but MUST use one of the following approaches.
+The device owner MAY choose the deployment model they wish to follow but MUST follow these guidelines:
 
-![Deployment Model - Multi-Node Deployment](../../figures/System-design-observability-deployment1.drawio.svg)
-
-For multi-node capable devices the device owner MAY chose to use the DaemonSet deployment model to ensure there is an OpenTelemetry collector running on each node.
-
-![Deployment Model - DaemonSet](../../figures/System-design-observability-deployment2.drawio.svg)
-
-For multi-node capable devices the device owner MUST ensure the communication between workloads, and collector, from one node to a collector on a different node is secure.
-
-The device owner MUST NOT require the use of the sidecar deployment model at this time since this requires the pods/containers to have foreknowledge of this deployment model.
-
-> **Action:** Some more research needs to be done here. If there is a way to do this dynamically without requiring the workload supplier to include special attributes on their pods then it may be allowed.
+* The device owner MUST NOT use a deployment model requiring a deployment technology manifests to have foreknowledge of this deployment model (such as using manifests labels to support sidecar deployment).
+* For multi-node capable devices the device owner MAY chose to deploy an OpenTelemetry collector on each node, or on only one or some of the nodes.
+* For multi-node capable devices the device owner MUST ensure the communication between workloads and/or collector from one node to a collector on a different node is secure.
 
 The device owner MUST NOT pre-configure exporters to send observability data from the device because the end user must control what observability data is exported.
 
@@ -27,46 +19,6 @@ Device owners are NOT required to provide backends for consuming observability d
 ## Container Platform Observability Requirements
 
 In order to allow for monitoring the chosen container platform's state the device owner MUST ensure the following observability data is being collected and made available for export from the OpenTelemetry collector(s) on the workload hosting device
-
-### Kubernetes
-
-For devices running Kubernetes the following is a minimum list of observability data that MUST be provided. The device owner MAY choose to provide additional observability data if they wish.
-
-- Cluster (both single or multiple node) observability data MUST be collected.
-  - It is recommended the Device Owner use the [Kubernetes Cluster Receiver](https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-cluster-receiver) with the default configuration to collect this information but using this receiver is not required.
-  - If the Device Owner chooses not to use the Kubernetes Cluster Receiver they MUST provide the same output as the Kubernetes Cluster Receiver's default configuration.
-
-  > **Note:** Please see the [information below](#workload-observability-default-telemetry) for the default metrics emitted by the Kubernetes Cluster Receiver.
-
-- Cluster events observability data MUST be collected.
-  - It is recommended the Device Owner use either the [Kubernetes Objects Receiver](https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-objects-receiver) or [Kubernetes Events Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/k8seventsreceiver/README.md) with the default configuration to collect this information but using either of these receivers is not required.
-  - If the Device Owner chooses not to use either the Kubernetes Object Receiver or Kubernetes Events Receiver they MUST provide the same output as these Kubernetes Events Receiver's default configuration.
-
-> **Action:** Need to determine which namespaces should be included. All of them, or just the ones the device owner is responsible for creating.
->
-> **Action:** The Kubernetes objects receiver needs to be configured to export events and other resource logs so we'll need to document something additional for this receiver.
-
-- Node, Pod and Container observability data MUST be collected.
-  - It is recommended the Device Owner use the [Kubelet Stats Receiver](https://opentelemetry.io/docs/kubernetes/collector/components/#kubeletstats-receiver) with the default configuration to collect this information but using this receiver is not required.
-  - If the Device Owner chooses not to use the Kubelet Stats Receiver they MUST provide the same output as the Kubelet Stats Receiver's default configuration.
-
-  > **Note:** Please see the [information below](#workload-observability-default-telemetry) for the default metrics emitted by the Kubelet Stats Receiver.
-
-- Metadata identifying the observability data's source MUST be added to the received observability data.
-  - It is recommend the Device Owner use the [Kubernetes Attributes Processor](https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-attributes-processor) with the default configuration to enhance the observability data with this additional metadata but using this processor is not required.
-  - If the Device Owner chooses not to use the Kubernetes Attributes Processor they MUST provide the same metadata as the Kubernetes Attributes Processor's default configuration
-
-  > **Note:** Please see the [information below](#workload-observability-default-telemetry) for the default attributes added by the Kubernetes Attributes Processor.
-
-### Compose-based Devices
-
-For devices with runtimes supporting compose deployment technologies, such as Docker or Podman, the following is a minimum list of observability data that MUST be provided. The device owner MAY choose to provide additional observability data if they wish.
-
-- Container observability data MUST be collected.
-  - It is recommended the Device Owner use the [Docker Stats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/dockerstatsreceiver/README.md) or [Podman Stats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/podmanreceiver/README.md) with the default configuration to collect this information but using either of these receivers is not required.
-  - If the Device Owner chooses not to use either receiver they MUST provide the same output as the receiver's default configuration.
-
-  > **Note:** Please see the [information below](#workload-observability-default-telemetry) for the default metrics emitted by the Docker Stats and Podman Stats Receivers.
 
 ### General
 
@@ -120,116 +72,26 @@ OpenTelemetry allows using either a push or pull approach for getting data from 
 
 ## Workload Observability Default Telemetry
 
-The following telemetry data is collected by using the default configurations for the receivers indicated above. You can find more information about each piece of telemetry from the receiver's documentation.
+The following telemetry data is collected by using the default configurations for the [Host Metrics Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver). You can find more information about the piece of telemetry from the receiver's documentation.
 
-### Metrics
+| Metric Group   |  Metric  |
+|----------------|----------|
+| CPU | Load Average (15m, 5m, 1m) |
+| CPU | Time |
+| Disk | IO |
+| File System | Usage |
+| Memory | Usage |
+| Network | Connections |
+| Network | Errors |
+| Network | IO |
+| Network | IO Packets |
+| Network | IO Packets Dropped |
+| Paging | Faults |
+| Paging | Operations |
+| Paging | Usage |
+| Process | CPU Time |
+| Process | Disk IO |
+| Processes | Count |
+| Processes | Created |
 
-The following table shows the metrics emitted by the indicated receivers when using the default configuration.
-
-| Metric Group   |  Metric  | Target | [Kubernetes Cluster Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/k8sclusterreceiver) |  [Kubelet Stats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/kubeletstatsreceiver) | [Docker Stats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/dockerstatsreceiver) | [Podman Stats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/podmanreceiver) | [Host Metrics Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver) |
-|----------|---------|-------|----------------|--------------------------|-------------------------|--------------------------|--------------------------|
-| CPU | Limit | Container | X |  |  |  |  |
-| CPU | Load Average (15m, 5m, 1m) | System |  |  |  |  | X |
-| CPU | Time | Container, Kubernetes Node, Kubernetes Pod, System |  | X |  |  | X |
-| CPU | Request | Container | X |  |  |  |  |
-| CPU | Usage Kernel Mode | Container |   |  | X |  |  |
-| CPU | Usage Per CPU | Container |  |  |  | X |  |
-| CPU | Usage System | Container |  |  |  | X |  |
-| CPU | Usage Total | Container |   |   | X | X |  |
-| CPU | Usage Use Mode | Container |  |  | X |  |  |
-| CPU | Utilization | Container, Kubernetes Node, Kubernetes Pod |  | X | X | X |   |
-| Disk | IO | Container, System |  |  |  | X | X |
-| Disk | IO Read | Container |  |  |  | X |  |
-| Disk | IO Write | Container |  |  |  | X |  |
-| Disk | IO Time | System |  |  |  | X |  |
-| Disk | IO Time (Weighted) | System  |  |  |  | X |  |
-| Disk | Operations | System |  |  |  | X |  |
-| Disk | Operations Pending | System  |  |  |  | X |  |
-| Disk | Operation Time | System |  |  |  | X |  |
-| Disk | Total Read/Writes  |  System |  |  |  | X |  |
-| File System | Available | Container, Kubernetes Node, Kubernetes Pod |  | X |  |  |  |
-| File System | Capacity | Container, Kubernetes Node, Kubernetes Pod  |  | X |  |  |  |
-| File System | Inodes | Kubernetes Volume, System |  | X |  | X |  |
-| File System | Inodes Free | Volume |  | X |  |  |  |
-| File System | Inodes Used | Volume |  | X |  |  |  |
-| File System | Usage | Container, Kubernetes Node, Kubernetes Pod, System|  | X |  |  | X |
-| Memory | Available | Container, Kubernetes Node, Kubernetes Pod  |  | X |  |  |  |
-| Memory | File | Container |  |  | X |  |  |
-| Memory | Limit | Container | X |  | X | X |  |
-| Memory | Major Page Fault | Container, Kubernetes Node, Kubernetes Pod |  | X |  |  |  |
-| Memory | Page Faults | Container, Kubernetes Node, Kubernetes Pod |  | X |  |  |  |
-| Memory | Percent | Container |  |  | X | X |  |
-| Memory | Request | Container | X |  |  |  |  |
-| Memory | RSS | Container, Kubernetes Node, Kubernetes Pod |  | X |  |  |  |
-| Memory | Total Cache | Container |  |  | X |  |  |
-| Memory | Usage | Container, Kubernetes Node, Kubernetes Pod, System |  | X | X | X | X |
-| Memory | Working Set | Container, Kubernetes Node, Kubernetes Pod |  | X |  |  |  |
-| Network | Connections | System |  |  |  |  | X |
-| Network | Errors | Kubernetes Node, Kubernetes Pod, System |  | X |  |  | X |
-| Network | IO | Kubernetes Node, Kubernetes Pod, System |  | X |  |  | X |
-| Network | IO Bytes Sent | Container |  |  | X | X |  |
-| Network | IO Bytes Received | Container |  |  | X | X |  |
-| Network | IO Packets | System |  |  |  |  | X |
-| Network | IO Packets Dropped | System |  |  |  |  | X |
-| Network | IO Packets Dropped (Incoming) | Container |  |  | X |  |  |
-| Network | IO Packets Dropped (Outgoing) | Container |  |  | X |  |  |
-| Paging | Faults | System |  |  |  |  | X |
-| Paging | Operations | System |  |  |  |  | X |
-| Paging | Usage | System |  |  |  |  | X |
-| Process | CPU Time | System |  |  |  |  | X |
-| Process | Disk IO | System |  |  |  |  | X |
-| Process | Memory Usage | System |  |  |  |  X |  |
-| Process | Memory Virtual | System |  |  |  | X |  |
-| Processes | Count | System |  |  |  |  | X |
-| Processes | Created | System |  |  |  |   | X |
-| Resource Quota | Hard Limit | Various | X |  |  |  |  |
-| Resource Quota | Used | Various | X |  |  |  |  |
-| State | Ready | Container | X |  |  |  |  |
-| State | Restarts | Container | X |  |  |  |  |
-| State | Active Jobs | Cron Job | X |  |  |  |  |
-| State | Current Scheduled Nodes | Daemonset | X |  |  |  |  |
-| State | Desired Scheduled Nodes | Daemonset | X |  |  |  |  |
-| State | Misscheduled Modes | Daemonset | X |  |  |  |  |
-| State | Ready Nodes | Daemonset | X |  |  |  |  |
-| State | Available | Deployment | X |  |  |  |  |
-| State | Desired | Deployment | X |  |  |  |  |
-| State | Current Replicas | HPA | X |  |  |  |  |
-| State | Desired Replicas | HPA | X |  |  |  |  |
-| State | Max Replicas | HPA | X |  |  |  |  |
-| State | Min Replicas | HPA | X |  |  |  |  |
-| State | Active Pods | Job | X |  |  |  |  |
-| State | Desired Successful Pods | Job | X |  |  |  |  |
-| State | Failed Pods | Job | X  |  |  |  |  |
-| State | Max Parallel Jobs | Job | X |  |  |  |  |
-| State | Successful Pods | Job | X |  |  |  |  |
-| State | Phase | Namespace | X |  |  |  |  |
-| State | Phase | Pod | X |  |  |  |  |
-| State | Available | Replicaset | X |  |  |  |  |
-| State | Desired | Replicaset | X |  |  |  |  |
-| State | Available | Replication Controller | X |  |  |  |  |
-| State | Desired | Replication Controller | X |  |  |  |  |
-| State | Current Pods | Stateful Set | X |  |  |  |  |
-| State | Desired Pods | Stateful Set | X |  |  |  |  |
-| State | Ready Pods | Stateful Set | X |  |  |  |  |
-| State | Updated Pods | Stateful Set | X |  |  |  |  |
-| Storage | Available | Volume |  | X |  |  |  |
-| Storage | Capacity | Volume |  | X |  |  |  |
-| Storage | Limit | Container | X |  |  |  |  |
-| Storage (Ephemeral) | Limit | Container | X |  |  |  |  |
-| Storage | Requests | Container | X |  |  |  |  |
-| Storage (Ephemeral) | Request | Container | X |  |  |  |  |
-
-### Logs
-
-The Kubernetes Events receiver collects the event logs when using the default configuration. The Kubernetes Object Receiver must be configured to collect the desired logs. Container logs must be emitted using OTLP.
-
-### Kubernetes Attributes Processor
-
-The following shows the attributes added to each signal when using the [Kubernetes Attribute Processors'](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor) default configuration.
-
-- k8s.namespace.name
-- k8s.pod.name
-- k8s.pod.uid
-- k8s.pod.start_time
-- k8s.deployment.name
-- k8s.node.name
+Each deployment technology specification may indicate additional default metrics that must be emitted for each deployment technology the workload target supports.
