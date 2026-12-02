@@ -6,11 +6,11 @@ metadata:
 spec:
     applicationId: com-northstartida-digitron-orchestrator
     deploymentProfile:
-        key: margo.org/deployment/compose
+        key: margo.org/deployment/example
         components:
-            - name: digitron-orchestrator-docker
+            - name: digitron-orchestrator
               properties:
-                repository: oci://northstarida.azurecr.io/compose/digitron-orchestrator
+                repository: oci://northstarida.azurecr.io/example/digitron-orchestrator
                 revision: 1.0.9
     parameters:
         adminName:
@@ -18,46 +18,46 @@ spec:
             targets:
                 - pointer: ADMIN_NAME
                   components:
-                    - digitron-orchestrator-docker
+                    - digitron-orchestrator
         adminPrincipalName:
             value: someone@somewhere.com
             targets:
                 - pointer: ADMIN_PRINCIPALNAME
                   components:
-                    - digitron-orchestrator-docker
+                    - digitron-orchestrator
         idpClientId:
             value: 123-ABC
             targets:
                 - pointer: IDP_CLIENT_ID
                   components:
-                    - digitron-orchestrator-docker
+                    - digitron-orchestrator
         idpName:
             value: Azure AD
             targets:
                 - pointer: IDP_NAME
                   components:
-                    - digitron-orchestrator-docker
+                    - digitron-orchestrator
         idpProvider:
             value: aad
             targets:
                 - pointer: IDP_PROVIDER
                   components:
-                    - digitron-orchestrator-docker
+                    - digitron-orchestrator
         idpUrl:
             value: https://123-abc.com
             targets:
                 - pointer: IDP_URL
                   components:
-                    - digitron-orchestrator-docker
+                    - digitron-orchestrator
         pollFrequency:
             value: "120"
             targets:
                 - pointer: POLL_FREQUENCY
                   components:
-                    - digitron-orchestrator-docker
+                    - digitron-orchestrator
         siteId:
             value: SID-123-ABC
             targets:
                 - pointer: SITE_ID
                   components:
-                    - digitron-orchestrator-docker
+                    - digitron-orchestrator

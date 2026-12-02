@@ -328,7 +328,7 @@ spec:
 {% endfor -%}
 
 {% for c in gen.all_class_objects()|sort(attribute='rank') %}
-{%- if c.name != "DesiredState" and not c.name.startswith("Helm") and not c.name.startswith("Compose") and not c.name == "Property" %}
+{%- if c.name != "DesiredState" and not c.name == "Property" %}
 
 #### {{ c.name }} Attributes
 
@@ -370,16 +370,10 @@ These enumerations are used as vocabularies for attribute values of the `Applica
 | ContainsAll | Indicates matching should find a match against all itemSelectors. |
 | ContainsAny | Indicates matching should find a match against at least one itemSelector. |
 
-### Example: Helm Deployment Specification
+### Example: Deployment Specification
 
 ```yaml
 {% include 'examples/valid/DesiredState-001.yaml' %}
-```
-
-### Example: Compose Deployment Specification
-
-```yaml
-{% include 'examples/valid/DesiredState-002.yaml' %}
 ```
 
 ### Example: Gateway Directed Deployment Specification
