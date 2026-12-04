@@ -55,8 +55,9 @@ classes:
         description: >-
           Parameters element specifying the configurable parameters to use when installing, or updating, the application.
           Defined as a map where each key is the user-defined parameter name (e.g. `mysqlDatabase:`, `greeting:`, `idpName:`, `myAppEndpoint:`),
-          and value would be Parameter object, i.e. map[string]Parameter.
-          See the [Parameter](#parameter-attributes) section below.
+          and value would be Parameter object, i.e. map[string]Parameter. When generating a deployment specification, the Workload Fleet Manager (WFM) MUST use a user-provided value when available.
+          If no user-provided value exists, the WFM MUST use the parameter's default value when defined. If neither a user-provided value nor a default value exists, the WFM MUST omit the parameter from the deployment specification.
+          The WFM MUST NOT serialize unresolved parameters as `null` or as data type-specific empty values. See the [Parameter](#parameter-attributes) section below.
         range: Parameter 
         multivalued: true
         inlined: true
@@ -721,7 +722,9 @@ classes:
     attributes:
       allowEmpty:
         description: >-
-          If true, an empty value is permitted. Default is false if not provided.
+          If true, a user MAY leave the value unspecified. Default is false if not provided.
+          This attribute controls validation of user input and does not define how values are serialized into a deployment specification.
+          If the user does not specify a value and there is no default value, the Workload Fleet Manager (WFM) MUST omit the parameter from the deployment specification and MUST NOT serialize the parameter as null or as a data type-specific empty value.
         rank: 30
         range: boolean
         required: false
@@ -748,7 +751,9 @@ classes:
     attributes:
       allowEmpty:
         description: >-
-          If true, an empty value is permitted. Default is false if not provided.
+          If true, a user MAY leave the value unspecified. Default is false if not provided.
+          This attribute controls validation of user input and does not define how values are serialized into a deployment specification.
+          If the user does not specify a value and there is no default value, the Workload Fleet Manager (WFM) MUST omit the parameter from the deployment specification and MUST NOT serialize the parameter as null or as a data type-specific empty value.
         rank: 30
         range: boolean
         required: false
@@ -760,7 +765,9 @@ classes:
     attributes:
       allowEmpty:
         description: >-
-          If true, an empty value is permitted. Default is false if not provided.
+          If true, a user MAY leave the value unspecified. Default is false if not provided.
+          This attribute controls validation of user input and does not define how values are serialized into a deployment specification.
+          If the user does not specify a value and there is no default value, the Workload Fleet Manager (WFM) MUST omit the parameter from the deployment specification and MUST NOT serialize the parameter as null or as a data type-specific empty value.
         rank: 30
         range: boolean
         required: false
@@ -782,7 +789,9 @@ classes:
     attributes:
       allowEmpty:
         description: >-
-          If true, an empty value is permitted. Default is false if not provided.
+          If true, a user MAY leave the value unspecified. Default is false if not provided.
+          This attribute controls validation of user input and does not define how values are serialized into a deployment specification.
+          If the user does not specify a value and there is no default value, the Workload Fleet Manager (WFM) MUST omit the parameter from the deployment specification and MUST NOT serialize the parameter as null or as a data type-specific empty value.
         rank: 30
         range: boolean
         required: false
@@ -814,7 +823,9 @@ classes:
     attributes:
       allowEmpty:
         description: >-
-          If true, an empty value is permitted. Default is false if not provided.
+          If true, a user MAY leave the value unspecified. Default is false if not provided.
+          This attribute controls validation of user input and does not define how values are serialized into a deployment specification.
+          If the user does not specify a value and there is no default value, the Workload Fleet Manager (WFM) MUST omit the parameter from the deployment specification and MUST NOT serialize the parameter as null or as a data type-specific empty value.
         rank: 30
         range: boolean
         required: false
