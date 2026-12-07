@@ -230,10 +230,10 @@ placementConstraints:
 ```yaml
 placementConstraints:
   - matchExpressions:
-    - key: margo.org/nameplate
-      property: /vendor
+    - key: margo.org/deployment/example
+      property: /supportedPackageType
       operator: In
-      values: ["Vendor Name"]
+      values: ["manifest"]
     - key: margo.org/peripherals
       property: /peripherals
       operator: ContainsAll
@@ -244,17 +244,17 @@ placementConstraints:
             values: ["gpu"]
 ```
 
-This evaluates to true only when the workload target vendor matches **AND** the workload target has at least one GPU peripheral.
+This evaluates to true only when the example deployment technology's `supportedPackageType` matches **AND** the workload target has at least one GPU peripheral.
 
 - Multiple `matchExpressions` rule sets are OR'd together. For example:
 
 ```yaml
 placementConstraints:
   - matchExpressions:
-    - key: margo.org/nameplate
-      property: /vendor
+    - key: margo.org/deployment/example
+      property: /supportedPackageType
       operator: In
-      values: ["Vendor Name"]
+      values: ["manifest"]
   - matchExpressions:
     - key: margo.org/peripherals
       property: /peripherals
@@ -266,7 +266,7 @@ placementConstraints:
             values: ["gpu"]
 ```
 
-This evaluates to true if the workload target vendor matches **OR** the workload target has at least one GPU peripheral.
+This evaluates to true if the example deployment technology's `supportedPackageType` matches **OR** the workload target has at least one GPU peripheral.
 
 {%- endif %}
 
