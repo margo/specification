@@ -72,13 +72,6 @@ Workload fleet managers MUST use the exact percent-decoded `workloadTargetId` va
 ```json
 {
     "characteristics": [{
-        "key": "margo.org/nameplate",
-        "properties": {
-            "vendor": "Northstar Industrial Devices",
-            "modelNumber": "332ANZE1-N1",
-            "serialNumber": "PF45343-AA"
-        }
-    },{
         "key": "margo.org/resource/cpu",
         "properties": {
             "cpus": [{
@@ -112,11 +105,6 @@ Workload fleet managers MUST use the exact percent-decoded `workloadTargetId` va
             },{
                 "type": "wifi"
             }]
-        }
-    },{
-        "key": "margo.org/services",
-        "properties": {
-            "otelCollector": true
         }
     },{
         "key": "margo.org/deployment/example",
@@ -177,13 +165,6 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
     ```json
     {
         "characteristics": [{
-            "key": "margo.org/nameplate",
-            "properties": {
-                "vendor": "Gateway Vendor",
-                "modelNumber": "GW-1000",
-                "serialNumber": "GW12345678"
-            }
-        },{
             "key": "margo.org/resource/cpu",
             "properties": {
                 "cpus": [{
@@ -209,11 +190,6 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
                 }]
             }
         },{
-            "key": "margo.org/services",
-            "properties": {
-                "otelCollector": true
-            }
-        },{
             "key": "margo.org/deployment/example",
             "properties": {}
         }]
@@ -229,13 +205,6 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
     ```json
     {
         "characteristics": [{
-            "key": "margo.org/nameplate",
-            "properties": {
-                "vendor": "Vendor ABC",
-                "modelNumber": "DA-2000",
-                "serialNumber": "DA12345678"
-            }
-        },{
             "key": "margo.org/resource/cpu",
             "properties": {
                 "cpus": [{
@@ -267,11 +236,6 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
                 "interfaces": [{
                     "type": "ethernet"
                 }]
-            }
-        },{
-            "key": "margo.org/services",
-            "properties": {
-                "otelCollector": true
             }
         },{
             "key": "margo.org/deployment/example",
