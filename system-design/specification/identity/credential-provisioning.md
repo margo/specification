@@ -20,12 +20,12 @@ These rules apply to every MIAF principal that acquires an SVID and trust materi
 A Margo principal acquires and uses its identity across three layers. Different mechanisms can fill each layer, and the layer above does not depend on which one is chosen.
 
 - **Consumption.** How the principal obtains its current SVID and Trust Bundle: the [acquisition modes](#acquisition-modes). This section defines this layer.
-- **Enrollment.** What automates the round-trip of the enrolled mode over the wire. No enrollment profile is specified yet (see [lifecycle vocabulary (future work)](./identity-lifecycle.md#lifecycle-vocabulary)).
-- **Bootstrap.** How the principal receives the inputs that the upper layers depend on: the [initial-trust anchors or pins](#initial-trust-anchors-and-pins) and, once an enrollment profile exists, its [enrollment authorization](#initial-trust-anchors-and-pins). The baseline is direct placement: the operator delivers the inputs through its provisioning channel, or they are pre-installed when the device or its software image is built. Protocols that produce these inputs at onboarding time from a manufacturer-installed credential (FDO, BRSKI, and similar) are not specified yet.
+- **Enrollment.** What automates the round-trip of the enrolled mode over the wire: [Enrollment and Renewal](./enrollment-and-renewal.md), with its EST binding.
+- **Bootstrap.** How the principal receives the inputs that the upper layers depend on: the [initial-trust anchors or pins](#initial-trust-anchors-and-pins) and, for a principal that enrolls automatically, its [enrollment authorization](./enrollment-and-renewal.md#enrollment-authorization). The baseline is direct placement: the operator delivers the inputs through its provisioning channel, or they are pre-installed when the device or its software image is built. Protocols that produce these inputs at onboarding time from a manufacturer-installed credential (FDO, BRSKI, and similar) are not specified yet.
 
-A deployment can pre-provision statically with neither enrollment nor automated bootstrap, add either, or combine all three layers. Only the consumption layer is normative in this release.
+A deployment can pre-provision statically with neither enrollment nor automated bootstrap, add either, or combine all three layers. The consumption and enrollment layers are normative in this release. The bootstrap layer is not, beyond direct placement.
 
-In the figure below, dotted edges are inputs delivered out of band. Blue marks what this section specifies, yellow the assumed baseline, and gray dashed boxes what is not specified yet.
+In the figure below, dotted edges are inputs delivered out of band. Blue marks what this specification defines, yellow the assumed baseline, and gray dashed boxes what is not specified yet.
 
 ```mermaid
 flowchart BT
@@ -34,7 +34,7 @@ flowchart BT
         b2["FDO, BRSKI, and similar<br/>(not specified yet)"]
     end
     subgraph L2["Enrollment layer"]
-        e1["enrollment protocol<br/>(not specified yet)"]
+        e1["EST binding<br/>(Enrollment and Renewal)"]
     end
     subgraph L1["Consumption layer"]
         c1["installed"]
@@ -52,9 +52,9 @@ flowchart BT
     classDef future fill:#f2f2f2,stroke:#6e6e6e,stroke-width:2px,stroke-dasharray:6 4,color:#333333;
     classDef unchanged fill:#ffffff,stroke:#555555,stroke-width:2px,color:#222222;
 
-    class L1,c1,c2 specified;
+    class L1,c1,c2,L2,e1 specified;
     class L3,b1 assumed;
-    class L2,e1,b2 future;
+    class b2 future;
     class V unchanged;
 ```
 
@@ -62,8 +62,8 @@ flowchart BT
 
 A principal acquires two kinds of artifact: its own **SVID** (with private key) and the **Trust Bundle** it validates peers against. The acquisition modes differ in who generates and first holds the private key of the SVID. This determines what the operator supplies and how renewal works. The result is the same in both modes: the principal holds its current SVID and Trust Bundle, and peer validation consumes both without depending on which mode supplied them. Two acquisition modes are defined:
 
-- **Installed.** The operator generates the key pair, mints the SVID, and places both into the principal through its provisioning channel. The principal does not renew on its own. Renewal happens by re-provisioning. This mode exists for principals that cannot generate keys safely (without an adequate entropy source, for example). Its cost is key custody concentrated in the operator (see [key handling](#key-handling)).
-- **Enrolled.** The principal generates its own key pair, which never leaves it. Issuance is a CSR round-trip: the principal exports a PKCS#10 CSR, a CA in the Trust Domain signs it, and the principal ingests the returned chain. How the CSR travels is deliberately not fixed. An operator moving files by hand and an automated enrollment profile are the same mode at different levels of automation, because PKCS#10 is the interchange object that enrollment protocols carry natively.
+- **Installed.** The operator generates the key pair, mints the SVID, and places both into the principal through its provisioning channel. The principal does not renew on its own. Renewal happens by re-provisioning. This mode exists for principals that cannot generate a key pair that meets the [cryptographic requirements](./svids.md#cryptographic-requirements). Its cost is key custody concentrated in the operator (see [key handling](#key-handling)).
+- **Enrolled.** The principal generates its own key pair, which never leaves it. Issuance is a CSR round-trip: the principal exports a PKCS#10 CSR, a CA in the Trust Domain signs it, and the principal ingests the returned chain. How the CSR travels is deliberately not fixed. An operator moving files by hand and automated enrollment are the same mode at different levels of automation, because PKCS#10 is the interchange object that enrollment protocols carry natively.
 
 These are the only conformant modes. A product cannot declare an acquisition path of its own: two individually conformant products could otherwise share no provisioning path at all. Only a later revision of this specification can add a mode.
 
@@ -71,7 +71,7 @@ The rules below follow the provisioning sequence: a product declares its modes, 
 
 ### Declaring Acquisition Modes
 
-A principal MUST implement at least one acquisition mode and MUST declare, in its product documentation, which of the two modes it implements. It MAY implement both. This framework mandates neither mode. A profile that builds on it can mandate one. A principal SHOULD prefer the enrolled mode over the installed mode where its hardware allows (see [key handling](#key-handling) for the reasons).
+A principal MUST implement at least one acquisition mode and MUST declare, in its product documentation, which of the two modes it implements. It MAY implement both. [Enrollment and Renewal](./enrollment-and-renewal.md#scope-and-conformance) requires the enrolled mode of every principal that can generate a key pair that meets the cryptographic requirements (see [key handling](#key-handling) for the reasons).
 
 The product documentation MUST also state how the principal stores and protects its private key, for example in a TPM, in a secure element, or in software storage with named file permissions. MIAF sets no minimum key protection. The statement lets an operator or an integrator compare products and assess the result against their own security requirements.
 
@@ -87,7 +87,7 @@ After an offline period, a principal SHOULD refresh promptly on reconnection, wi
 
 A principal that declares the enrolled mode MUST be able to export a PKCS#10 CSR for its generated key, and to ingest the certificate chain issued for it, both through the provisioning interface (see [provisioning input contract](#provisioning-input-contract)). This requirement also applies to a principal that automates enrollment, because the manual round-trip works with any operator's PKI toolchain.
 
-The CSR carries the principal's public key and proof of possession. Any subject or SAN content in it is advisory. The issuer is authoritative for the SPIFFE ID: the operator mints the SVID for the chosen identity and overrides name content in the CSR. A principal is therefore issued its identity and does not request it (see [identifiers](#identifiers-and-trust-domain)). A renewal CSR MAY carry the principal's current SPIFFE ID. That content is advisory too.
+The CSR carries the principal's public key and proof of possession. Any subject or SAN content in it is advisory. The issuer is authoritative for the SPIFFE ID: the operator mints the SVID for the chosen identity and overrides name content in the CSR. A principal is therefore issued its identity and does not request it (see [identifiers](#identifiers-and-trust-domain)). A renewal CSR MAY carry the principal's current SPIFFE ID. That content is advisory too. The [EST binding](./enrollment-and-renewal.md#est-renewal) requires it on the wire.
 
 ### Chain Ingestion
 
@@ -116,6 +116,7 @@ Each class of artifact has one interchange format:
 | Identifiers that an identity profile defines | the format that the profile defines. For the [WFM Identity Profile](./wfm-identity-profile.md#identity-model) (`wfm-id`, `wfm-client-id`): [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986) unreserved strings, excluding `.` and `..` |
 | Endpoints | absolute HTTPS URLs |
 | Certificate pins | SPKI SHA-256 pins, in the form that [initial trust bootstrap](./tls-requirements.md#initial-trust-bootstrap) defines ([RFC 7469, Section 2.4](https://datatracker.ietf.org/doc/html/rfc7469#section-2.4)) |
+| Enrollment Token | the format that the enrollment binding defines. For the [EST binding](./enrollment-and-renewal.md#interchange-formats): an [RFC 7617](https://datatracker.ietf.org/doc/html/rfc7617) user-pass string |
 
 ### Inputs and Output for All Principals
 
@@ -125,11 +126,14 @@ The table below states, for each input, when a conformant product must accept it
 | :---- | :------- | :---- |
 | X.509-SVID + intermediate chain | always | the principal's own SVID with its chain, per the [X.509-SVID profile](./svids.md#x509-svid-profile) |
 | Private key (only when operator-supplied) | installed mode only | see [key handling](#key-handling) |
-| Initial-trust anchors | where the principal fetches MIS-hosted material ([initial-trust anchors or pins](#initial-trust-anchors-and-pins)) | one or more certificates. The principal validates the MIS server chain to these anchors, with [RFC 9525](https://datatracker.ietf.org/doc/html/rfc9525) name checks |
-| Initial-trust pins | where the principal fetches MIS-hosted material ([initial-trust anchors or pins](#initial-trust-anchors-and-pins)) | a pin set. The pin itself establishes server identity, with no DNS name required, so it also fits MIS endpoints reached by IP address |
+| Initial-trust anchors | where the principal fetches MIS-hosted material or enrolls automatically ([initial-trust anchors or pins](#initial-trust-anchors-and-pins)) | one or more certificates. The principal validates the MIS server chain to these anchors, with [RFC 9525](https://datatracker.ietf.org/doc/html/rfc9525) name checks |
+| Initial-trust pins | where the principal fetches MIS-hosted material or enrolls automatically ([initial-trust anchors or pins](#initial-trust-anchors-and-pins)) | a pin set. The pin itself establishes server identity, with no DNS name required, so it also fits MIS endpoints reached by IP address |
 | Trust Bundle, static | always ([trust material](#trust-material)) | the anchors of the principal's own Trust Domain, as a SPIFFE bundle |
 | `trustBundleUri` | where refresh is implemented ([trust material](#trust-material)) | the URL the principal refreshes the Trust Bundle from |
-| Discovery document URL | where the principal fetches MIS-hosted material ([trust material](#trust-material)) | resolves `trustBundleUri`, and the fields a later profile adds |
+| Discovery document URL | where the principal fetches MIS-hosted material ([trust material](#trust-material)) | resolves `trustBundleUri`, and the fields that other sections add: `estBaseUri` and `crlUris` |
+| Enrollment Token | where the principal enrolls automatically ([Enrollment and Renewal](./enrollment-and-renewal.md#provisioning-inputs)) | the operator-issued form of the [enrollment authorization](./enrollment-and-renewal.md#enrollment-authorization). The operator supplies it at each enrollment, unless a certificate-form enrollment authorization takes its place. Renewal needs no token |
+| Certificate-form enrollment authorization | where the principal implements the certificate-form ([enrollment authorization](./enrollment-and-renewal.md#enrollment-authorization)) | a certificate and its private key. The operator supplies it in place of a token, where the MIS accepts it. It is optional at the MIS, so a product cannot rely on it |
+| Enrollment endpoint URL | where the principal enrolls automatically ([Enrollment and Renewal](./enrollment-and-renewal.md#provisioning-inputs)) | supplied directly as `estBaseUri`. A discovery document URL can supply the endpoint instead. The URL is routing information only: the principal authenticates the endpoint with its initial-trust anchors or pins |
 
 The table below states when a product must produce its only output, the PKCS#10 CSR.
 
@@ -141,10 +145,10 @@ The table below states when a product must produce its only output, the PKCS#10 
 
 The operator-supplied key uses the interchange format unencrypted PKCS#8 PEM. Confidentiality on the key path is the job of the provisioning channel, and passphrase handling would otherwise become a provisioning input of its own.
 
-The enrolled mode is recommended (see [declaring acquisition modes](#declaring-acquisition-modes)) for two reasons:
+The enrolled mode is required wherever a principal can support it (see [declaring acquisition modes](#declaring-acquisition-modes)), for two reasons:
 
 - The key is generated on the principal and never leaves it. Hardware-backed storage (TPM, secure element, HSM) can make it non-exportable.
-- The enrollment profile planned in [lifecycle vocabulary (future work)](./identity-lifecycle.md#lifecycle-vocabulary) is expected to automate only this mode, so renewal at fleet scale depends on it.
+- [Enrollment and Renewal](./enrollment-and-renewal.md) automates only this mode, so renewal at fleet scale depends on it.
 
 Key generation and CSR signatures follow the [cryptographic requirements](./svids.md#cryptographic-requirements). An operator SHOULD deliver an operator-generated key over a channel that authenticates both ends and encrypts in transit, or wrapped for the receiving principal. This is guidance to the operator and adds no conformance requirement on the principal.
 
@@ -159,11 +163,11 @@ No provisioning input gives the principal its own identity or Trust Domain. That
 
 Wherever a principal fetches MIS-hosted material over HTTPS, it authenticates each retrieval with its initial-trust anchors or pins (see [initial trust bootstrap](./tls-requirements.md#initial-trust-bootstrap)). The first retrieval happens before the principal holds anything MIAF-issued, so this material cannot be acquired through the contract. It is therefore a static input, except in the public PKI case below. A principal provisioned entirely out of band makes no such retrieval and needs no initial-trust anchors or pins. The rules for initial trust bootstrap define the mechanisms and the client-side validation. This section names their material as a provisioning input and adds its lifecycle.
 
-The initial-trust anchors or pins are server-authentication material: they let the principal trust the MIS it fetches from. They are distinct from an *enrollment authorization*, which proves that the principal is *authorized* to receive an SVID. An enrollment profile is expected to add an enrollment authorization as a second static bootstrap input beside them. Both are delivered over the same out-of-band channel, and the precondition below covers both.
+The initial-trust anchors or pins are server-authentication material: they let the principal trust the MIS it fetches from. They are distinct from an *enrollment authorization*, which proves that the principal is *authorized* to receive an SVID. The [enrollment authorization](./enrollment-and-renewal.md#enrollment-authorization) is the second static bootstrap input beside them. Both are delivered over the same out-of-band channel, and the precondition below covers both.
 
 ### Precondition
 
-This contract assumes that the operator has an out-of-band channel that reaches each principal *before its first connection*. Without such a channel, no provisioning is possible under this contract. Automated bootstrap mechanisms for that case are not specified yet (see [lifecycle vocabulary (future work)](./identity-lifecycle.md#lifecycle-vocabulary)). This precondition MUST be stated in any deployment guidance derived from this specification.
+This contract assumes that the operator has an out-of-band channel that reaches each principal *before its first connection*. Without such a channel, no provisioning is possible under this contract. Automated bootstrap mechanisms for that case are not specified yet (see [future work](./identity-framework.md#future-work-informative)). This precondition MUST be stated in any deployment guidance derived from this specification.
 
 Any mechanism that delivers these inputs before the first connection can fill this channel. This specification fills it with direct operator delivery. Automated mechanisms can fill it later without any change to this contract.
 

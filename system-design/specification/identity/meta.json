@@ -6,6 +6,8 @@
     "tls-requirements",
     "trust-bundle-and-discovery",
     "credential-provisioning",
+    "enrollment-and-renewal",
+    "revocation-status",
     "identity-lifecycle",
     "wfm-identity-profile",
     "identity-security-considerations",
