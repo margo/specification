@@ -458,35 +458,13 @@ classes:
         required: false
         rank: 30
 
-  HelmDeploymentProfile:
-    is_a: DeploymentProfile
-    #rank: 63
-    slot_usage:
-      key:
-        equals_string: "margo.org/deployment/helm"
-        rank: 10
-      components:
-        range: HelmComponent
-        rank: 20
-
-  ComposeDeploymentProfile:
-    is_a: DeploymentProfile
-    #rank: 66
-    slot_usage:
-      key:
-        equals_string: "margo.org/deployment/compose"
-        rank: 10
-      components:
-        range: ComposeComponent
-        rank: 20
-
   Component:
     description: A class representing a component of a deployment profile.
     rank: 70
     attributes:
       name:
         description: >-
-          A unique name used to identify the component package. For helm installations the name will be used as the chart name.
+          A unique name used to identify the component package.
           The name must be lower case letters and numbers and MAY contain dashes. 
           Uppercase letters, underscores and periods MUST NOT be used.
         required: true
@@ -501,20 +479,11 @@ classes:
         rank: 20
     slots:
       - x-placeholder-extensions
-
-  HelmComponent:
-    is_a: Component
-    #rank: 73
-
-  ComposeComponent:
-    is_a: Component
-    #rank: 76
   
   ComponentProperties:
     description: >-
       Typed component properties providing OCI coordinates
       and optional deployment behavior settings.
-      Used by both Helm and Compose deployment technologies.
     rank: 80
     attributes:
       repository:
@@ -542,8 +511,6 @@ classes:
       wait:
         description: >-
           Whether to wait for component installation to complete before proceeding.
-          For Helm: waits until the release is deployed.
-          For Compose: waits until all containers reach running state.
           Default is true. Only applies when multiple components are provided.
         rank: 30
         range: boolean
@@ -597,8 +564,7 @@ classes:
       pointer:
         description: >-
           The name of the parameter in the deployment configuration. 
-          For Helm deployments, this is the dot notation for the matching element in the `values.yaml` file. This follows the same naming convention you would use with the `--set` command line argument with the `helm install` command. 
-          For compose deployments, this is the name of the environment variable to set.
+          See the applicable deployment technology specification for details on how to reference the parameter in the deployment configuration.
         rank: 10
         range: string
         required: true
@@ -844,14 +810,8 @@ classes:
 slots:
   key:
     description: >-
-          **Note:** This will be updated when we split out the core and deployment technology specifications.
           Defines the deployment technology key for this deployment profile.
-          The allowed values are `margo.org/deployment/helm`, to indicate the deployment profile's format is Helm version 3 or Version 4 using Chart APIVersion v2 (see [special exceptions below](#helm-exceptions)), 
-          `margo.org/deployment/compose` to indicate the deployment profile's format is a Compose file. 
-          When installing the application on a device supporting the Kubernetes platform, all `margo.org/deployment/helm` components, 
-          and only `margo.org/deployment/helm` components, will be provided to the device in same order they are listed in the application description file. 
-          When installing the application on a device supporting Compose, all `margo.org/deployment/compose` components, 
-          and only `margo.org/deployment/compose` components, will be provided to the device in the same order they are listed in the application description file. 
+          See the applicable deployment technology specification for details on the key to use for the intended deployment technology.
           The device will install the components in the same order they are listed in the application description file.
     range: string
     required: true

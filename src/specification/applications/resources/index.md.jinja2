@@ -5,6 +5,8 @@ To deploy an application the end user specifies values for the [parameters](#def
 an Application Description (e.g., through a UI of the WFM) to instantiate an `ApplicationDeployment`, 
 which defines the [desired state](../margo-management-interface/desired-state.md) for an application.
 
+> **Note:** See the applicable [deployment technology specification](../../deployment-technology-specifications/registry.md) for details on any special guidelines and requirements for how Application Description properties are used with specific deployment technologies.
+
 ### Top-level Attributes
 
 {% macro abort(error) %}
@@ -48,7 +50,7 @@ which defines the [desired state](../margo-management-interface/desired-state.md
 {% endfor -%}
 
 {% for c in gen.all_class_objects()|sort(attribute='rank') %}
-{%- if c.name != "ApplicationDescription" and not c.name.startswith("ComponentProperties") and not c.name.startswith("Helm") and not c.name.startswith("Compose") %}
+{%- if c.name != "ApplicationDescription" and not c.name.startswith("ComponentProperties") %}
 
 {# if c is a subclass of any: #}
 
@@ -81,19 +83,6 @@ which defines the [desired state](../margo-management-interface/desired-state.md
 {%- if c.name.startswith("DeploymentProfile") %}
 
 The deployment profile `key` identifies the deployment technology the workload deployment supports. At a minimum, a workload fleet manager MUST evaluate the equivalent of an `Exists` expression of the `key` against the available workload targets [profile](../margo-management-interface/profiles.md) characteristics. A workload fleet manager MUST NOT use white- or black-box deployment technology filtering to restrict eligible workload targets based on the deployment profile's key. Only this `key` property is used to determine the workload's  supported deployment technology. Any keys included in the placement constraints match expressions are not used for deployment technology determination.
-
-#### Helm Exceptions
-
-Applications can be deployed as Helm charts using either Helm [version 3](https://helm.sh/docs/v3/topics/charts) or [version 4](https://helm.sh/docs/topics/charts) using Chart APIVersion v2 only.
-
-In order to facilitate the required deployment options for Helm charts, Margo does not support Helm functions requiring direct communication with the Kubernetes API.
-
-Your Helm based application MUST NOT rely on the following Helm functions:
-- [Lookup](https://helm.sh/docs/chart_template_guide/functions_and_pipelines#using-the-lookup-function): The `lookup` template function queries live resources in the target Kubernetes cluster at render time, for example to fetch ConfigMaps, Secrets, or other objects. This requires direct API access and cluster credentials during rendering.
-- [Hooks](https://helm.sh/docs/topics/charts_hooks/): Hooks (pre/post install, upgrade, delete, rollback, test, etc.) execute additional Kubernetes resources or jobs at specific points in the release lifecycle. Helm waits for these resources to reach a ready state by monitoring them via the Kubernetes API, and the hooks themselves may perform privileged or arbitrary operations in the cluster.
-- [CRD management via Helm](https://helm.sh/docs/chart_best_practices/custom_resource_definitions/): Installing or managing Custom Resource Definitions (CRDs) with Helm requires checking for the presence of CRDs and registering new APIs with the cluster, which involves API calls and may require elevated permissions.
-
-**Note:** This function list is based on the current Helm v3 and v4 implementations. Additional functions may be added later if Helm introduces new functions requiring communication with the Kubernetes API to work.
 
 {%- endif %}
 
@@ -241,10 +230,10 @@ placementConstraints:
 ```yaml
 placementConstraints:
   - matchExpressions:
-    - key: margo.org/nameplate
-      property: /vendor
+    - key: margo.org/deployment/example
+      property: /supportedPackageType
       operator: In
-      values: ["Vendor Name"]
+      values: ["manifest"]
     - key: margo.org/peripherals
       property: /peripherals
       operator: ContainsAll
@@ -255,17 +244,17 @@ placementConstraints:
             values: ["gpu"]
 ```
 
-This evaluates to true only when the workload target vendor matches **AND** the workload target has at least one GPU peripheral.
+This evaluates to true only when the example deployment technology's `supportedPackageType` matches **AND** the workload target has at least one GPU peripheral.
 
 - Multiple `matchExpressions` rule sets are OR'd together. For example:
 
 ```yaml
 placementConstraints:
   - matchExpressions:
-    - key: margo.org/nameplate
-      property: /vendor
+    - key: margo.org/deployment/example
+      property: /supportedPackageType
       operator: In
-      values: ["Vendor Name"]
+      values: ["manifest"]
   - matchExpressions:
     - key: margo.org/peripherals
       property: /peripherals
@@ -277,7 +266,7 @@ placementConstraints:
             values: ["gpu"]
 ```
 
-This evaluates to true if the workload target vendor matches **OR** the workload target has at least one GPU peripheral.
+This evaluates to true if the example deployment technology's `supportedPackageType` matches **OR** the workload target has at least one GPU peripheral.
 
 {%- endif %}
 
@@ -290,13 +279,13 @@ Item match expressions are evaluated relative to each object in the array select
 {%- if c.name.startswith("ComponentProperties") %}
 
 ### ComponentProperties Attributes
-The expected properties for all OCI-based deployment technologies (Helm and Compose) are indicated below.
+The expected properties for all OCI-based deployment technologies are indicated below.
 
 | Attribute      | Type  | Required?     | Description    |
 | --- | --- | --- | --- |
-| repository     | string |  Y  | OCI repository URI for the component package (e.g., `oci://registry.example.com/org/component-name`). MUST be a valid OCI reference using the `oci://` scheme. See [Compose Component Registry](./application-registry.md#compose-component-registry) for details.|
+| repository     | string |  Y  | OCI repository URI for the component package (e.g., `oci://registry.example.com/org/component-name`). MUST be a valid OCI reference using the `oci://` scheme. See the applicable deployment technology specification for special requirements regarding OCI artifact construction.|
 | revision      | string |  Y  | OCI tag identifying the component version. MUST be a valid SemVer 2.0 string without a leading `v`. Build metadata separator `+` MUST be stored as `_` because `+` is not a valid OCI tag character.|
-| wait | bool  | N  | If `True`, indicates the device MUST wait until the component installation completes before installing the next component. For Helm: waits until the release is deployed. For Compose: waits until all containers reach running state. The default is `True`. The Workload Fleet Management Client MUST support `True` and MAY support `False`. Only applies if multiple components are provided.|
+| wait | bool  | N  | If `True`, indicates the device MUST wait until the component installation completes before installing the next component. The Workload Fleet Management Client MUST support `True` and MAY support `False`. Only applies if multiple components are provided.|
 | timeout | string      | N   | The time to wait for the component's installation to complete. If the installation does not complete before the timeout occurs the installation process fails. The format is "##m##s" indicating the total number of minutes and seconds to wait. |
 
 ## Defining configurable application parameters
@@ -336,8 +325,8 @@ A simple hello-world example of an `ApplicationDescription` is shown below:
 {% include 'examples/valid/ApplicationDescription-001.yaml' %}
 ```
 
-### Example 2: Application Description with Deployment Profiles for Helm and Compose
-An example of an `ApplicationDescription` defining [deployment profiles](#deploymentprofile-attributes) for both cases, Helm chart as well as Compose, is shown below.
+### Example 2: Application Description with Deployment Profiles for multiple deployment technologies
+An example of an `ApplicationDescription` defining [deployment profiles](#deploymentprofile-attributes) for more than one deployment technology specification is shown below.
 
 ```yaml
 {% include 'examples/valid/ApplicationDescription-002.yaml' %}

@@ -20,8 +20,8 @@ metadata:
       - name: Northstar Industrial Applications
         site: http://northstar-ida.com
 deploymentProfiles:
-  - key: margo.org/deployment/helm
-    id: com-northstartida-hello-world-helm-a
+  - key: margo.org/deployment/example
+    id: com-northstartida-hello-world-a
     components:
       - name: hello-world
         properties:  
@@ -33,7 +33,6 @@ parameters:
     value: Hello
     targets:
     # Maps to deployment configuration param,
-    # e.g., helm install ... --set global.config.appGreeting="Hello"
     - pointer: global.config.appGreeting
       components: ["hello-world"]
   greetingAddressee:

@@ -62,11 +62,6 @@ Assume Margo agrees that a workload fleet manager must be able to determine the 
 
 ```json
 {
-	"vendor": {
-        "key": "margo.org/nameplate",
-        "property": "$.vendor",
-		"type": "string"
-    },
     "memory": {
 		"key": "margo.org/resource/memory",
 		"property": "$.total",
