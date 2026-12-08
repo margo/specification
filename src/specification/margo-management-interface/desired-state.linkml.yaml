@@ -90,6 +90,10 @@ classes:
           Describes the configured parameters applied via the end-user.
           Defined as a map where each key is the parameter name matching a parameter defined in the ApplicationDescription
           (e.g., `mysqlDatabase:`, `greeting:`, `idpName:`, `myAppEndpoint:`); unrecognized keys are ignored.
+          The map contains only resolved parameters. If a parameter has neither a user-provided value nor a default value in the ApplicationDescription,
+          the Workload Fleet Manager MUST omit it from the map and MUST NOT include it with a `null` or data type-specific empty value.
+          The client MUST apply only the parameters present in spec.parameters. The client MUST NOT set, clear, or carry forward a value from a previous 
+          deployment for any target not listed in spec.parameters, so the value packaged with the component applies. The client MUST set empty map (parameters: {}) if it doesn't receive any parameters.
         range: Parameter
         required: true
         multivalued: true
