@@ -17,8 +17,8 @@ Workload fleet management server and client implementations MUST NOT fail when e
 For specifics, see the specification extension documentation for each of the following documents:
 
 - [Application Description](../applications/application-description.md#specification-extensions)
-- [Application Deployment](./desired-state#specification-extensions)
-- [Profiles](./profiles#specification-extensions)
+- [Application Deployment](../margo-management-interface/desired-state.md#specification-extensions)
+- [Profiles](../margo-management-interface/profiles.md#specification-extensions)
 
 The property naming convention for adding a specification extension is `x-<unique name>-extensions`. 
 
