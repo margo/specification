@@ -1,7 +1,7 @@
 # API Requirements and Security Details
 ## General Requirements
 - The Workload Fleet Management supplier MUST implement the server side of the API specification contract.
-- The Device supplier, via its WFM Client, MUST implement the client side of the API specification contract.
+- The compute supplier, via its WFM Client, MUST implement the client side of the API specification contract.
 
 Below is a breakdown of the two major categories these requirements fall under:
 

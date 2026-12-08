@@ -4,7 +4,7 @@ name: ApplicationDescription
 title: Application Description Schema
 description: >-
   Schema for defining application metadata, deployment profiles, and parameters. 
-  The purpose of the Application Description is to enable an application's discovery, configuration, and deployment on edge devices.
+  The purpose of the Application Description is to enable an application's discovery, configuration, and deployment on Workload Targets.
 version: 1.0 
 prefixes:
   linkml: https://w3id.org/linkml/
@@ -837,11 +837,11 @@ slots:
           Defines the deployment technology key for this deployment profile.
           The allowed values are `margo.org/deployment/helm`, to indicate the deployment profile's format is Helm version 3 or Version 4 using Chart APIVersion v2 (see [special exceptions below](#helm-exceptions)), 
           `margo.org/deployment/compose` to indicate the deployment profile's format is a Compose file. 
-          When installing the application on a device supporting the Kubernetes platform, all `margo.org/deployment/helm` components, 
-          and only `margo.org/deployment/helm` components, will be provided to the device in same order they are listed in the application description file. 
-          When installing the application on a device supporting Compose, all `margo.org/deployment/compose` components, 
-          and only `margo.org/deployment/compose` components, will be provided to the device in the same order they are listed in the application description file. 
-          The device will install the components in the same order they are listed in the application description file.
+          When installing the application on a Workload Target supporting the Kubernetes platform, all `margo.org/deployment/helm` components, 
+          and only `margo.org/deployment/helm` components, will be provided to the Workload Target in same order they are listed in the application description file. 
+          When installing the application on a Workload Target supporting Compose, all `margo.org/deployment/compose` components, 
+          and only `margo.org/deployment/compose` components, will be provided to the Workload Target in the same order they are listed in the application description file. 
+          The WFM Client will install the components in the same order they are listed in the application description file.
     range: string
     required: true
     rank: 10

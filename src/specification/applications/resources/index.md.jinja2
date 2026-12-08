@@ -1,6 +1,6 @@
 # Application Description
 
-The purpose of the Application Description is to enable an application's discovery, configuration, and deployment on edge devices.
+The purpose of the Application Description is to enable an application's discovery, configuration, and deployment on Workload Targets.
 To deploy an application the end user specifies values for the [parameters](#defining-configurable-application-parameters) given in 
 an Application Description (e.g., through a UI of the WFM) to instantiate an `ApplicationDeployment`, 
 which defines the [desired state](../margo-management-interface/desired-state.md) for an application.
@@ -296,14 +296,14 @@ The expected properties for all OCI-based deployment technologies (Helm and Comp
 | --- | --- | --- | --- |
 | repository     | string |  Y  | OCI repository URI for the component package (e.g., `oci://registry.example.com/org/component-name`). MUST be a valid OCI reference using the `oci://` scheme. See [Compose Component Registry](./application-registry.md#compose-component-registry) for details.|
 | revision      | string |  Y  | OCI tag identifying the component version. MUST be a valid SemVer 2.0 string without a leading `v`. Build metadata separator `+` MUST be stored as `_` because `+` is not a valid OCI tag character.|
-| wait | bool  | N  | If `True`, indicates the device MUST wait until the component installation completes before installing the next component. For Helm: waits until the release is deployed. For Compose: waits until all containers reach running state. The default is `True`. The Workload Fleet Management Client MUST support `True` and MAY support `False`. Only applies if multiple components are provided.|
+| wait | bool  | N  | If `True`, indicates the WFM Client MUST wait until the component installation completes before installing the next component. For Helm: waits until the release is deployed. For Compose: waits until all containers reach running state. The default is `True`. The Workload Fleet Management Client MUST support `True` and MAY support `False`. Only applies if multiple components are provided.|
 | timeout | string      | N   | The time to wait for the component's installation to complete. If the installation does not complete before the timeout occurs the installation process fails. The format is "##m##s" indicating the total number of minutes and seconds to wait. |
 
 ## Defining configurable application parameters
 
 To allow customizable configuration values when installing an application, the *application description*  defines the parameters and configuration sections giving the application vendor control over what can be configured when installing, or updating, an application. The [configuration](#configuration-attributes) section describes how the workload orchestration software vendor must display parameters to the user to allow them to specify the values. The [schema](#schema-attributes) section describes how the workload orchestration software vendor must validate the values provided by the user before the application is installed or updated.
 
-> **Note:** At this point the specification only deals with parameter values provided by the user as part of installing, or updating, the application. We anticipate parameter values to come from other sources, such as the device, in the future and not only from the user.
+> **Note:** At this point the specification only deals with parameter values provided by the user as part of installing, or updating, the application. We anticipate parameter values to come from other sources, such as the Workload Target, in the future and not only from the user.
 
 {%- endif %}
 {%- endfor %}
@@ -347,7 +347,7 @@ An example of an `ApplicationDescription` defining [deployment profiles](#deploy
 
 > **Note:** See the [Custom Deployment Technologies](../extensibility/custom-deployment-technologies.md) page for additional details.
 
-An application and Workload Target supplier MAY support custom deployment technologies by defining a vendor-specific deployment technology specification which details the deployment characteristics required to support a deployment technology that has not been defined by the Margo community.
+An application and compute supplier MAY support custom deployment technologies by defining a vendor-specific deployment technology specification which details the deployment characteristics required to support a deployment technology that has not been defined by the Margo community.
 
 ## Specification extensions
 
@@ -361,16 +361,16 @@ To make use of specification extensions defined by a workload fleet manager supp
 
 The workload fleet manager MUST ignore any unknown specification extensions targeting a workload fleet manager supplier. Importing an application description with unknown specification extensions MUST NOT result in a failure because of the included specification extensions.
 
-The workload fleet manager MUST NOT propagate these specification extension properties to the device via the [Application Deployment yaml](../margo-management-interface/desired-state#specification-extensions) document. 
+The workload fleet manager MUST NOT propagate these specification extension properties to the Workload Target via the [Application Deployment yaml](../margo-management-interface/desired-state#specification-extensions) document. 
 
 
-### Collaboration between application and device suppliers
+### Collaboration between application and compute suppliers
 
-To make use of specification extensions defined by a device supplier, the extension property MUST be added to the root of either the [deploymentProfile](#deploymentprofile-attributes) or [component](#component-attributes) objects. 
+To make use of specification extensions defined by a compute supplier, the extension property MUST be added to the root of either the [deploymentProfile](#deploymentprofile-attributes) or [component](#component-attributes) objects. 
 
-The workload fleet manager MUST import an application description with specification extensions targeting a device supplier without resulting in a failure because of the included specification extensions.
+The workload fleet manager MUST import an application description with specification extensions targeting a compute supplier without resulting in a failure because of the included specification extensions.
 
-The workload fleet manager MUST propagate these extension properties to the device via the [Application Deployment yaml](../margo-management-interface/desired-state#specification-extensions) document.
+The workload fleet manager MUST propagate these extension properties to the Workload Target via the [Application Deployment yaml](../margo-management-interface/desired-state#specification-extensions) document.
 
 
 

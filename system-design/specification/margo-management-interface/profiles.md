@@ -322,7 +322,7 @@ Key: `margo.org/resource/cpu`
 
 | Field      | Type            | Required?       | Description     |
 |------------|-----------------|-----------------|-----------------|
-| cores | number | Y | Defines how many cores the CPU has available. Specified as decimal units of CPU cores (e.g., 0.5 is half a core). This is defined by the Workload Target owner. |
+| cores | number | Y | Defines how many cores the CPU has available. Specified as decimal units of CPU cores (e.g., 0.5 is half a core). This is defined by the compute supplier. |
 | architecture | enum | N | Define the CPU's architecture. Must be `amd64`, `arm64` or `arm` |
 
 #### CPUs Example
@@ -514,7 +514,7 @@ A Workload Target MAY support custom deployment technologies by defining a vendo
 
 The `profile` payload supports the following specification extension scenarios:
 
-### Collaboration between device and workload fleet manager suppliers
+### Collaboration between compute and workload fleet manager suppliers
 
 For WFM Clients to make use of specification extensions defined by a workload fleet manager supplier, the extension property MUST be added to the profile JSON document's [root](#request-body-attributes).
 

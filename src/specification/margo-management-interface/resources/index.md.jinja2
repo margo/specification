@@ -404,14 +404,14 @@ In this example, an application is deployed to a child Workload Target with the 
 
 The Application Deployment document supports the following specification extension scenarios:
 
-#### Collaboration between application and device suppliers
+#### Collaboration between application and compute suppliers
 
-Application suppliers targeting device supplier specification extensions include the required specification extension properties in the [application description](../applications/application-description.md#specification-extensions) document. Workload fleet manager service implementations MUST include the specification extension properties defined in the application description in the application deployment document. The specification extensions defined in the application description's deploymentProfile or component objects must be included in the comparable [deploymentProfile](#deploymentprofile-attributes) or [component](#component-attributes) objects in the application deployment document exactly as they are in the application description document.
+Application suppliers targeting compute supplier specification extensions include the required specification extension properties in the [application description](../applications/application-description.md#specification-extensions) document. Workload fleet manager service implementations MUST include the specification extension properties defined in the application description in the application deployment document. The specification extensions defined in the application description's deploymentProfile or component objects must be included in the comparable [deploymentProfile](#deploymentprofile-attributes) or [component](#component-attributes) objects in the application deployment document exactly as they are in the application description document.
 
-WFM Client implementations MUST ignore any unknown specification extensions targeting a device supplier. Importing an application deployment with unknown specification extensions MUST NOT result in a failure because of the included specification extensions.
+WFM Client implementations MUST ignore any unknown specification extensions targeting a compute supplier. Importing an application deployment with unknown specification extensions MUST NOT result in a failure because of the included specification extensions.
 
-#### Collaboration between workload fleet manager and device suppliers
+#### Collaboration between workload fleet manager and compute suppliers
 
-For the workload fleet manager to make use of specification extensions defined by a device supplier, the extension property MUST be added to the Application Deployment yaml document's [spec](#spec-attributes) object.
+For the workload fleet manager to make use of specification extensions defined by a compute supplier, the extension property MUST be added to the Application Deployment yaml document's [spec](#spec-attributes) object.
 
-WFM Client implementations MUST ignore any unknown specification extensions targeting a device supplier. Importing an application deployment with unknown specification extensions MUST NOT result in a failure because of the included specification extensions.
+WFM Client implementations MUST ignore any unknown specification extensions targeting a compute supplier. Importing an application deployment with unknown specification extensions MUST NOT result in a failure because of the included specification extensions.
