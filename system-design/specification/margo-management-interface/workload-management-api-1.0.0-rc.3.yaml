@@ -29,7 +29,9 @@ paths:
         - name: workloadTargetId
           in: path
           required: true
-          description: Unique identifier of the Workload Target reporting the profile. Child Workload Targets use a slash-separated identifier.
+          description: >
+            Unique identifier of the Workload Target reporting the profile. Child Workload Targets use a slash-separated identifier.
+            The `/` separator MUST be percent-encoded as `%2F` in the path (e.g. `gateway1%2FtargetA`); the server MUST percent-decode the value.
           schema:
             $ref: '#/components/schemas/WorkloadTargetId'
       requestBody:
@@ -73,7 +75,9 @@ paths:
         - name: workloadTargetId
           in: path
           required: true
-          description: Unique identifier of the Workload Target whose profile is being deleted.
+          description: >
+            Unique identifier of the Workload Target whose profile is being deleted. Child Workload Targets use a slash-separated identifier.
+            The `/` separator MUST be percent-encoded as `%2F` in the path (e.g. `gateway1%2FtargetA`); the server MUST percent-decode the value.
           schema:
             $ref: '#/components/schemas/WorkloadTargetId'
       responses:
@@ -391,7 +395,7 @@ components:
           type: string
           format: uri-reference
           description: URI reference identifying the specific occurrence of the problem.
-          example: /api/v1/profile/gateway-1/child-target-2
+          example: /api/v1/profile/gateway-1%2Fchild-target-2
         retryable:
           type: boolean
           description: >

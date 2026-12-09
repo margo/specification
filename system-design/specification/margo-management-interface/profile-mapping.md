@@ -22,6 +22,7 @@ Requests MUST use the following format: `{workloadTargetId}[/{workloadTargetId}]
 - The top-level `workloadTargetId` is required.
 - The subsequent `workloadTargetId` is required when reporting mappings for a child Workload Target profile.
 - `workloadTargetId` MUST include only unreserved characters as specified in [RFC3986](https://www.rfc-editor.org/rfc/rfc3986#section-2.3).
+- The `/` separator between `workloadTargetId` values MUST be percent-encoded as `%2F` in the route, and the workload fleet manager MUST percent-decode it. See [Profiles](./profiles.md#route-parameters).
 
 The Workload Target profile must be registered before reporting the profile mapping.
 

@@ -28,12 +28,16 @@ Requests MUST use the following format: `{workloadTargetId}[/{workloadTargetId}]
 - The top-level `workloadTargetId` is required.
 - The subsequent `workloadTargetId` is required when reporting profiles for a child Workload Target.
 - `workloadTargetId` MUST include only unreserved characters as specified in [RFC3986](https://www.rfc-editor.org/rfc/rfc3986#section-2.3).
+- When the route parameter contains a child `workloadTargetId`, the workload fleet manager client MUST percent-encode the `/` separator as `%2F`, as specified in [RFC3986](https://www.rfc-editor.org/rfc/rfc3986#section-2.1), so the value forms a single path segment. For example, `gateway1/targetA` is sent as `gateway1%2FtargetA`.
+- The workload fleet manager MUST percent-decode the route parameter before using it as the `workloadTargetId`.
+
+> **Note:** Some web servers, reverse proxies, and frameworks reject or normalize encoded slashes (`%2F`) in paths by default. Workload fleet manager suppliers must configure their infrastructure to pass encoded slashes through unchanged.
 
 Using multiple `workloadTargetId` values in the endpoint does not register multiple Workload Targets in a single request. The parent Workload Target's profile MUST be registered before registering child Workload Targets.
 
 The workload fleet manager client reporting the profile(s) is responsible for assigning and maintaining the Workload Target IDs used for each reported Workload Target profile.
 
-Workload fleet managers MUST use the exact `workloadTargetId` or `workloadTargetId/workloadTargetId` route used to report the profile as the `metadata.workloadTargetId` in the [ApplicationDeployment manifest](./desired-state.md#applicationdeployment-yaml-definition).
+Workload fleet managers MUST use the exact percent-decoded `workloadTargetId` or `workloadTargetId/workloadTargetId` value from the route used to report the profile as the `metadata.workloadTargetId` in the [ApplicationDeployment manifest](./desired-state.md#applicationdeployment-yaml-definition).
 
 ### Response Codes
 
@@ -222,7 +226,7 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
 - A See-thru gateway reporting a child Workload Target's profile to the workload fleet manager:
 
     ```http
-    PUT /api/v1/profile/gateway1/targetA
+    PUT /api/v1/profile/gateway1%2FtargetA
     ```
 
     ```json
@@ -282,7 +286,7 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
 - See-thru gateway informing the workload fleet manager to remove a child Workload Target's profile:
 
     ```http
-    DELETE /api/v1/profile/gateway1/targetA
+    DELETE /api/v1/profile/gateway1%2FtargetA
     ```
 
 ## Common Characteristics

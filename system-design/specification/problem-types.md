@@ -159,7 +159,7 @@ This problem type indicates that the server cannot find a gateway for the child 
   "title": "Gateway not found",
   "status": 404,
   "detail": "No gateway was found for the client for the given child workloadTargetId.",
-  "instance": "/api/v1/profile/gateway-1/child-target-2"
+  "instance": "/api/v1/profile/gateway-1%2Fchild-target-2"
 }
 ```
 
