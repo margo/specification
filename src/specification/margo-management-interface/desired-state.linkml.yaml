@@ -63,11 +63,11 @@ classes:
         description: >-
           The id of the Workload Target to which the deployment is assigned. It MUST match the
           `workloadTargetId` route used to report the Workload Target's [profile](./profiles.md). <br/>
-          To reference a child Workload Target behind a see-thru gateway the format is `{workloadTargetId}/{workloadTargetId}`. <br/>
-          To request the gateway to choose the child Workload Target, use `*` in place of the child id (i.e. `{workloadTargetId}/*`).
+          To reference a child Workload Target behind one or more see-thru gateways, the format is the slash-separated path of ids from the top-level gateway to the child (i.e. `{workloadTargetId}[/{workloadTargetId}...]`). <br/>
+          To request the gateway to choose the child Workload Target, use `*` as the last segment in the hierarchy (i.e. `{workloadTargetId}[/{workloadTargetId}...]/*`).
           If the gateway is not capable of autonomously selecting a child Workload Target, it MUST send back a deployment status with error `103 - Autonomous placement not supported` when `*` is used.
         required: true
-        pattern: '^[A-Za-z0-9._~-]+(\/([A-Za-z0-9._~-]+|\*))?$'
+        pattern: '^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*(\/\*)?$'
         rank: 30
   Spec:
     description: Specification details of the desired state.

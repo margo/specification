@@ -17,12 +17,12 @@ DELETE /api/v1/profile/mapping/{workloadTargetId}
 |----------|------|-----------|------------|
 | {workloadTargetId} | string | Y | The unique identifier of the Workload Target reporting the profile mapping.|
 
-Requests MUST use the following format: `{workloadTargetId}[/{workloadTargetId}]`
+Requests MUST use the following format: `{workloadTargetId}[/{workloadTargetId}...]`
 
 - The top-level `workloadTargetId` is required.
-- The subsequent `workloadTargetId` is required when reporting mappings for a child Workload Target profile.
+- Subsequent `workloadTargetId` values are required when reporting mappings for a child Workload Target profile, one for each level of the gateway hierarchy.
 - `workloadTargetId` MUST include only unreserved characters as specified in [RFC3986](https://www.rfc-editor.org/rfc/rfc3986#section-2.3).
-- The `/` separator between `workloadTargetId` values MUST be percent-encoded as `%2F` in the route, and the workload fleet manager MUST percent-decode it. See [Profiles](./profiles.md#route-parameters).
+- Each `/` separator between `workloadTargetId` values MUST be percent-encoded as `%2F` in the route, and the workload fleet manager MUST percent-decode it. See [Profiles](./profiles.md#route-parameters).
 
 The Workload Target profile must be registered before reporting the profile mapping.
 
@@ -35,7 +35,7 @@ The Workload Target profile must be registered before reporting the profile mapp
 | 204 No Content | The mapping document was deleted successfully. |
 | 400 Bad Request | PUT: Malformed request body. |
 | 403 Forbidden | The request is not authorized by the workload fleet manager's local policy (for example, the client relationship has been retired; see [Authorization](../identity/wfm-identity-profile.md#authorization)). |
-| 404 Not Found | PUT: No profile was found for the client for the given `workloadTargetId` or `workloadTargetId/workloadTargetId`<br/> DELETE: No Workload Target with the given `workloadTargetId` was found for the client. |
+| 404 Not Found | PUT: No profile was found for the client for the given `workloadTargetId`, including its full hierarchy<br/> DELETE: No Workload Target with the given `workloadTargetId` was found for the client. |
 | 422 Unprocessable Content | Request body includes a semantic error.  |
 
 ## Request Body Attributes

@@ -23,12 +23,12 @@ DELETE /api/v1/profile/{workloadTargetId}
 |----------|------|-----------|------------|
 | {workloadTargetId} | string | Y | The unique identifier of the Workload Target reporting the profile.|
 
-Requests MUST use the following format: `{workloadTargetId}[/{workloadTargetId}]`
+Requests MUST use the following format: `{workloadTargetId}[/{workloadTargetId}...]`
 
 - The top-level `workloadTargetId` is required.
-- The subsequent `workloadTargetId` is required when reporting profiles for a child Workload Target.
+- Subsequent `workloadTargetId` values are required when reporting profiles for a child Workload Target, one for each level of the gateway hierarchy.
 - `workloadTargetId` MUST include only unreserved characters as specified in [RFC3986](https://www.rfc-editor.org/rfc/rfc3986#section-2.3).
-- When the route parameter contains a child `workloadTargetId`, the workload fleet manager client MUST percent-encode the `/` separator as `%2F`, as specified in [RFC3986](https://www.rfc-editor.org/rfc/rfc3986#section-2.1), so the value forms a single path segment. For example, `gateway1/targetA` is sent as `gateway1%2FtargetA`.
+- When the route parameter contains a child `workloadTargetId`, the workload fleet manager client MUST percent-encode each `/` separator as `%2F`, as specified in [RFC3986](https://www.rfc-editor.org/rfc/rfc3986#section-2.1), so the value forms a single path segment. For example, `gateway1/targetA` is sent as `gateway1%2FtargetA`.
 - The workload fleet manager MUST percent-decode the route parameter before using it as the `workloadTargetId`.
 
 > **Note:** Some web servers, reverse proxies, and frameworks reject or normalize encoded slashes (`%2F`) in paths by default. Workload fleet manager suppliers must configure their infrastructure to pass encoded slashes through unchanged.
@@ -37,7 +37,7 @@ Using multiple `workloadTargetId` values in the endpoint does not register multi
 
 The workload fleet manager client reporting the profile(s) is responsible for assigning and maintaining the Workload Target IDs used for each reported Workload Target profile.
 
-Workload fleet managers MUST use the exact percent-decoded `workloadTargetId` or `workloadTargetId/workloadTargetId` value from the route used to report the profile as the `metadata.workloadTargetId` in the [ApplicationDeployment manifest](./desired-state.md#applicationdeployment-yaml-definition).
+Workload fleet managers MUST use the exact percent-decoded `workloadTargetId` value, including its full hierarchy, from the route used to report the profile as the `metadata.workloadTargetId` in the [ApplicationDeployment manifest](./desired-state.md#applicationdeployment-yaml-definition).
 
 ### Response Codes
 

@@ -32,7 +32,7 @@ POST /api/v1/deployments/{deploymentId}/status
 | Fields       | Type            | Required?       | Description     |
 |-----------------|-----------------|-----------------|-----------------|
 | deploymentId    | string    | Y    | The unique identifier UUID of the deployment specification. Needs to be assigned by the Workload Fleet Management Software. |
-| workloadTargetId | string    | Y    | The `{workloadTargetId}` of the Workload Target hosting the deployment. See [Profiles](./profiles.md#route-parameters). When reporting on behalf of a child Workload Target, a see-thru gateway MUST use the child's two-level `{workloadTargetId}/{workloadTargetId}` form. |
+| workloadTargetId | string    | Y    | The `{workloadTargetId}` of the Workload Target hosting the deployment. See [Profiles](./profiles.md#route-parameters). When reporting on behalf of a child Workload Target, a see-thru gateway MUST use the child's full `{workloadTargetId}[/{workloadTargetId}...]` hierarchy. |
 | adoptedManifestVersion | number    | Y    | The [manifestVersion](./desired-state.md#endpoints-state-manifest) of the most recent state manifest the WFM client has adopted for this deployment. See the [Adopted Manifest Version](#adopted-manifest-version) section below.|
 | status          | Status    | Y    | Element that defines overall deployment status. See the [Status Attributes](#status-attributes) section below.|
 | components      | []components    | Y    | Element that defines the individual component's deployment status. See the [Component Attributes](#component-attributes) section below.|

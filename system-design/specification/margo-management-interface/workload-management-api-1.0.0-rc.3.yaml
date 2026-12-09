@@ -31,7 +31,7 @@ paths:
           required: true
           description: >
             Unique identifier of the Workload Target reporting the profile. Child Workload Targets use a slash-separated identifier.
-            The `/` separator MUST be percent-encoded as `%2F` in the path (e.g. `gateway1%2FtargetA`); the server MUST percent-decode the value.
+            Each `/` separator MUST be percent-encoded as `%2F` in the path (e.g. `gateway1%2FtargetA`); the server MUST percent-decode the value.
           schema:
             $ref: '#/components/schemas/WorkloadTargetId'
       requestBody:
@@ -77,7 +77,7 @@ paths:
           required: true
           description: >
             Unique identifier of the Workload Target whose profile is being deleted. Child Workload Targets use a slash-separated identifier.
-            The `/` separator MUST be percent-encoded as `%2F` in the path (e.g. `gateway1%2FtargetA`); the server MUST percent-decode the value.
+            Each `/` separator MUST be percent-encoded as `%2F` in the path (e.g. `gateway1%2FtargetA`); the server MUST percent-decode the value.
           schema:
             $ref: '#/components/schemas/WorkloadTargetId'
       responses:
@@ -516,17 +516,17 @@ components:
           items:
             $ref: '#/components/schemas/DeploymentManifestRef'
     WorkloadTargetId:
-      # format: "{workloadTargetId}[/{workloadTargetId}]"
+      # format: "{workloadTargetId}[/{workloadTargetId}...]"
       # Each id must include only unreserved characters as specified in RFC3986.
-      # The second id is only used when referencing a child Workload Target behind a see-thru gateway.
+      # Subsequent ids are only used when referencing child Workload Targets behind one or more see-thru gateways.
       type: string
-      pattern: '^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)?$'
+      pattern: '^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*$'
     WorkloadTargetId_with_asterisk:
-      # format: "{workloadTargetId}[/{workloadTargetId}]" or "{workloadTargetId}/*"
+      # format: "{workloadTargetId}[/{workloadTargetId}...]" or "{workloadTargetId}[/{workloadTargetId}...]/*"
       # Each id must include only unreserved characters as specified in RFC3986.
-      # "*" in place of the child id requests gateway-selected placement behind the named see-thru gateway.
+      # "*" as the last segment requests gateway-selected placement behind the named see-thru gateway.
       type: string
-      pattern: '^[A-Za-z0-9._~-]+(\/([A-Za-z0-9._~-]+|\*))?$'
+      pattern: '^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*(\/\*)?$'
 
     ComponentStatus:
       type: object
