@@ -268,7 +268,7 @@ These annotations enable registry UIs and tooling to discover and filter Margo a
 
 ### Compose Archive Structure
 
-A Compose Archive is a gzip-compressed tar archive (`.tar.gz` or `.tgz`) that packages a Compose application for deployment on edge devices. The archive MUST conform to the following structural requirements.
+A Compose Archive is a gzip-compressed tar archive (`.tar.gz` or `.tgz`) that packages a Compose application for deployment on Workload Targets. The archive MUST conform to the following structural requirements.
 
 #### Directory Layout
 
@@ -288,7 +288,7 @@ Files referenced by `compose.yaml` via `env_file` entries and `configs` (file so
 
 Bind-mount volume paths declared in `volumes` are runtime paths and MUST NOT be included in the archive.
 
-Files for `secrets` (file source) MUST NOT be included in the archive. Secret provisioning is out of scope and is the responsibility of the device or WFM implementation at deployment time.
+Files for `secrets` (file source) MUST NOT be included in the archive. Secret provisioning is out of scope and is the responsibility of the Workload Target or WFM implementation at deployment time.
 
 #### Security Constraints
 
@@ -297,7 +297,7 @@ Files for `secrets` (file source) MUST NOT be included in the archive. Secret pr
 - Absolute paths MUST NOT appear in the archive entries.
 - File names MUST NOT contain path traversal sequences (`../`).
 - Implementations SHOULD normalize file permissions during archive extraction. Implementations MUST NOT preserve setuid, setgid, or sticky bits from archive entries.
-- WFM and device implementations MUST validate these constraints before extracting or deploying the archive.
+- WFM and Workload Target implementations MUST validate these constraints before extracting or deploying the archive.
 
 #### Integrity Verification
 
@@ -307,7 +307,7 @@ When stored in an OCI-compliant Component Registry, the Compose Archive tarball 
 
 To publish a Compose Archive to an OCI-compliant Component Registry, implementations MAY use any OCI-compliant push tool. The example below uses `oras push` ([ORAS — OCI Registry as Storage](https://oras.land/)), which is a RECOMMENDED tool for Margo Compose Archives.
 
-> **Warning**: `docker compose publish` (Docker Compose 2.34.0+) MUST NOT be used to publish Margo Compose components. It produces a structurally incompatible OCI artifact: `artifactType: application/vnd.docker.compose.project`, multiple layers (one per file), and SHA256-hashed file paths. This format cannot be consumed by a Margo-compliant WFM or device implementation.
+> **Warning**: `docker compose publish` (Docker Compose 2.34.0+) MUST NOT be used to publish Margo Compose components. It produces a structurally incompatible OCI artifact: `artifactType: application/vnd.docker.compose.project`, multiple layers (one per file), and SHA256-hashed file paths. This format cannot be consumed by a Margo-compliant WFM or Workload Target implementation.
 
 Example:
 
@@ -335,7 +335,7 @@ components:
 
 ### Reconciliation and `wait` Semantics for Compose
 
-If `wait` is set to `true` for a Compose component, the device MUST wait until all containers in the Compose project reach **running** state before reporting the deployment as successful. This is equivalent to `docker compose up` or `podman-compose up` completing synchronously without `--detach`.
+If `wait` is set to `true` for a Compose component, the WFM Client MUST wait until all containers in the Compose project reach **running** state before reporting the deployment as successful. This is equivalent to `docker compose up` or `podman-compose up` completing synchronously without `--detach`.
 
 If any container exits with a non-zero exit code during startup, the deployment MUST be reported as failed immediately.
 

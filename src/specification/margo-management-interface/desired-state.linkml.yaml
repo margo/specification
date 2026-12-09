@@ -59,12 +59,13 @@ classes:
         required: true
         range: string
         rank: 20
-      deviceId:
+      workloadTargetId:
         description: >-
-          The id of the device, with hierarchy if applicable, to which the deployment is assigned.
-          To reference a child-device the format is `{device-id}[/{device-id}[/...]]`. <br/>
-          To request the gateway to choose the child-device, use `*` for the last segment in the hierarchy (i.e. `{device-id}[/{device-id}/...]/*`).
-          If the gateway is not capable of autonomously selecting a child-device, it MUST send back a deployment status with error `103 - Autonomous placement not supported` when `*` is used.
+          The id of the Workload Target to which the deployment is assigned. It MUST match the
+          `workloadTargetId` route used to report the Workload Target's [profile](./profiles.md). <br/>
+          To reference a child Workload Target behind one or more see-thru gateways, the format is the slash-separated path of ids from the top-level gateway to the child (i.e. `{workloadTargetId}[/{workloadTargetId}...]`). <br/>
+          To request the gateway to choose the child Workload Target, use `*` as the last segment in the hierarchy (i.e. `{workloadTargetId}[/{workloadTargetId}...]/*`).
+          If the gateway is not capable of autonomously selecting a child Workload Target, it MUST send back a deployment status with error `103 - Autonomous placement not supported` when `*` is used.
         required: true
         pattern: '^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*(\/\*)?$'
         rank: 30
@@ -110,7 +111,7 @@ classes:
       placementConstraints:
         description: >-
           Placement constraint match expressions, copied unchanged from the selected application description deployment
-          profile, required for the application to be placed on a workload target.
+          profile, required for the application to be placed on a Workload Target.
           See the [PlacementConstraints](#placementconstraints-attributes) section below.
         range: PlacementConstraints
         multivalued: true
@@ -147,12 +148,12 @@ classes:
 
   PlacementConstraints:
     description: >-
-      Placement constraint match expressions required for the application to be placed on a workload target.
+      Placement constraint match expressions required for the application to be placed on a Workload Target.
     rank: 41
     attributes:
       matchExpressions:
         description: >-
-          Match expressions evaluated against the workload target's reported characteristics.
+          Match expressions evaluated against the Workload Target's reported characteristics.
         range: MatchExpression
         multivalued: true
         inlined: true
@@ -197,7 +198,7 @@ classes:
         rank: 30
 
   MatchExpression:
-    description: An expression used to match a workload target characteristic or one of its properties.
+    description: An expression used to match a Workload Target characteristic or one of its properties.
     rank: 46
     rules:
       - description: '`values` MUST be present when the operator is `In`.'

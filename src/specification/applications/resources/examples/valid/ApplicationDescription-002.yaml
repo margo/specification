@@ -23,7 +23,7 @@ deploymentProfiles:
   - key: margo.org/deployment/helm
     id: com-northstartida-digitron-orchestrator-helm-a
     description: This allows to install / run the application as a Helm chart deployment.
-      The device where this application is installed needs to have a screen and a keyboard (as indicated in the required peripherals).
+      The Workload Target where this application is installed needs to have a screen and a keyboard (as indicated in the required peripherals).
     components:
       - name: database-services
         properties: 

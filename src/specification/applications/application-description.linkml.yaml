@@ -4,7 +4,7 @@ name: ApplicationDescription
 title: Application Description Schema
 description: >-
   Schema for defining application metadata, deployment profiles, and parameters. 
-  The purpose of the Application Description is to enable an application's discovery, configuration, and deployment on edge devices.
+  The purpose of the Application Description is to enable an application's discovery, configuration, and deployment on Workload Targets.
 version: 1.0 
 prefixes:
   linkml: https://w3id.org/linkml/
@@ -213,7 +213,7 @@ classes:
         required: false
       placementConstraints:
         description: >-
-          Placement constraint match expressions required for the application to be placed on a workload target.
+          Placement constraint match expressions required for the application to be placed on a Workload Target.
           See the [PlacementConstraints](#placementconstraints-attributes) section below.
         rank: 30
         range: PlacementConstraints
@@ -228,12 +228,12 @@ classes:
 
   PlacementConstraints:
     description: >-
-      Placement constraint match expressions required for the application to be placed on a workload target.
+      Placement constraint match expressions required for the application to be placed on a Workload Target.
     rank: 61
     attributes:
       matchExpressions:
         description: >-
-          Match expressions evaluated against the workload target's reported characteristics.
+          Match expressions evaluated against the Workload Target's reported characteristics.
         range: MatchExpression
         multivalued: true
         inlined: true
@@ -242,7 +242,7 @@ classes:
         rank: 10
 
   MatchExpression:
-    description: An expression used to match a workload target characteristic or one of its properties.
+    description: An expression used to match a Workload Target characteristic or one of its properties.
     rank: 62
     rules:
       - description: '`values` MUST be present when the operator is `In`.'
@@ -848,11 +848,11 @@ slots:
           Defines the deployment technology key for this deployment profile.
           The allowed values are `margo.org/deployment/helm`, to indicate the deployment profile's format is Helm version 3 or Version 4 using Chart APIVersion v2 (see [special exceptions below](#helm-exceptions)), 
           `margo.org/deployment/compose` to indicate the deployment profile's format is a Compose file. 
-          When installing the application on a device supporting the Kubernetes platform, all `margo.org/deployment/helm` components, 
-          and only `margo.org/deployment/helm` components, will be provided to the device in same order they are listed in the application description file. 
-          When installing the application on a device supporting Compose, all `margo.org/deployment/compose` components, 
-          and only `margo.org/deployment/compose` components, will be provided to the device in the same order they are listed in the application description file. 
-          The device will install the components in the same order they are listed in the application description file.
+          When installing the application on a Workload Target supporting the Kubernetes platform, all `margo.org/deployment/helm` components, 
+          and only `margo.org/deployment/helm` components, will be provided to the Workload Target in same order they are listed in the application description file. 
+          When installing the application on a Workload Target supporting Compose, all `margo.org/deployment/compose` components, 
+          and only `margo.org/deployment/compose` components, will be provided to the Workload Target in the same order they are listed in the application description file. 
+          The WFM Client will install the components in the same order they are listed in the application description file.
     range: string
     required: true
     rank: 10

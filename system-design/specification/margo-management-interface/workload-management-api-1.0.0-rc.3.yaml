@@ -3,7 +3,7 @@ info:
   title: Margo Workload Management API
   version: 1.0.0-rc.3
   description: >
-    API for managing workloads on Margo-conformant edge devices.
+    API for managing workloads on Margo Workload Targets.
     Includes the APIs for exchanging desired state and current state.
     Communication is secured with mutual TLS, defaulting to TLS 1.3 per the MIAF
     TLS requirements: the WFM Client
@@ -23,15 +23,17 @@ security:
 paths:
   /api/v1/profile/{workloadTargetId}:
     put:
-      summary: Create or replace a workload target profile
+      summary: Create or replace a Workload Target profile
       description: Profile updates MUST be applied atomically.
       parameters:
         - name: workloadTargetId
           in: path
           required: true
-          description: Unique identifier of the workload target reporting the profile. Child workload targets use a slash-separated identifier.
+          description: >
+            Unique identifier of the Workload Target reporting the profile. Child Workload Targets use a slash-separated identifier.
+            Each `/` separator MUST be percent-encoded as `%2F` in the path (e.g. `gateway1%2FtargetA`); the server MUST percent-decode the value.
           schema:
-            $ref: '#/components/schemas/DeviceId'
+            $ref: '#/components/schemas/WorkloadTargetId'
       requestBody:
         required: true
         content:
@@ -68,14 +70,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
     delete:
-      summary: Delete a workload target profile
+      summary: Delete a Workload Target profile
       parameters:
         - name: workloadTargetId
           in: path
           required: true
-          description: Unique identifier of the workload target whose profile is being deleted.
+          description: >
+            Unique identifier of the Workload Target whose profile is being deleted. Child Workload Targets use a slash-separated identifier.
+            Each `/` separator MUST be percent-encoded as `%2F` in the path (e.g. `gateway1%2FtargetA`); the server MUST percent-decode the value.
           schema:
-            $ref: '#/components/schemas/DeviceId'
+            $ref: '#/components/schemas/WorkloadTargetId'
       responses:
         '204':
           description: The profile document was deleted successfully.
@@ -86,7 +90,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
         '404':
-          description: No workload target with the given workloadTargetId was found for the client.
+          description: No Workload Target with the given workloadTargetId was found for the client.
           content:
             application/problem+json:
               schema:
@@ -142,7 +146,7 @@ paths:
 
   /api/v1/deployments:
     get:
-      summary: Retrieve the complete desired state for all workloads assigned to a device
+      summary: Retrieve the complete desired state for all workloads assigned to the client
       parameters:
         - name: If-None-Match
           in: header
@@ -331,7 +335,7 @@ components:
       properties:
         characteristics:
           type: array
-          description: List of characteristic entries composing the workload target's profile.
+          description: List of characteristic entries composing the Workload Target's profile.
           items:
             $ref: '#/components/schemas/Characteristic'
     Characteristic:
@@ -391,7 +395,7 @@ components:
           type: string
           format: uri-reference
           description: URI reference identifying the specific occurrence of the problem.
-          example: /api/v1/profile/gateway-1/child-device-2
+          example: /api/v1/profile/gateway-1%2Fchild-target-2
         retryable:
           type: boolean
           description: >
@@ -508,19 +512,19 @@ components:
           $ref: '#/components/schemas/DeploymentBundleRef'
         deployments:
           type: array
-          description: A list of deployment object references for the device. The reference contains some meta info and reference to the url where the deployment is available.
+          description: A list of deployment object references for the client. The reference contains some meta info and reference to the url where the deployment is available.
           items:
             $ref: '#/components/schemas/DeploymentManifestRef'
-    DeviceId:
-      # format: "{id}[/{id}[/{id}...]]"
-      # Top-level id is required and must include only unreserved characters as specified in RFC3986.
-      # Subsequent ids are only used when referencing child devices, and must include only unreserved characters as specified in RFC3986 when present.
+    WorkloadTargetId:
+      # format: "{workloadTargetId}[/{workloadTargetId}...]"
+      # Each id must include only unreserved characters as specified in RFC3986.
+      # Subsequent ids are only used when referencing child Workload Targets behind one or more see-thru gateways.
       type: string
       pattern: '^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*$'
-    DeviceId_with_asterisk:
-      # format: "{id}[/{id}[/{id}...]/*]"
-      # Top-level id is required and must include only unreserved characters as specified in RFC3986.
-      # Subsequent ids are only used when referencing child devices, and must include only unreserved characters as specified in RFC3986 when present.
+    WorkloadTargetId_with_asterisk:
+      # format: "{workloadTargetId}[/{workloadTargetId}...]" or "{workloadTargetId}[/{workloadTargetId}...]/*"
+      # Each id must include only unreserved characters as specified in RFC3986.
+      # "*" as the last segment requests gateway-selected placement behind the named see-thru gateway.
       type: string
       pattern: '^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*(\/\*)?$'
 
@@ -545,12 +549,12 @@ components:
 
     DeploymentStatusManifest:
       type: object
-      required: [deploymentId, adoptedManifestVersion, status, components]
+      required: [deploymentId, workloadTargetId, adoptedManifestVersion, status, components]
       properties:
         deploymentId:
           type: string
-        deviceId:
-          $ref: '#/components/schemas/DeviceId'
+        workloadTargetId:
+          $ref: '#/components/schemas/WorkloadTargetId'
         adoptedManifestVersion:
           $ref: '#/components/schemas/ManifestVersion'
         status:
@@ -610,7 +614,7 @@ components:
           $ref: '#/components/schemas/appDeploymentSpec'
     appDeploymentMetadata:
       type: object
-      required: [annotations, name, namespace, deviceId]
+      required: [annotations, name, namespace, workloadTargetId]
       properties:
         name:
           type: string
@@ -618,9 +622,9 @@ components:
         namespace:
           type: string
           description: Namespace of the resource
-        deviceId:
-          $ref: '#/components/schemas/DeviceId_with_asterisk'
-          description: Device ID of the target device for the deployment
+        workloadTargetId:
+          $ref: '#/components/schemas/WorkloadTargetId_with_asterisk'
+          description: ID of the Workload Target the deployment is assigned to
         labels:
           type: object
           additionalProperties: { type: string }
@@ -698,20 +702,20 @@ components:
             $ref: '#/components/schemas/PlacementConstraints'
           description: >-
             Placement constraint match expressions, copied unchanged from the selected application description
-            deployment profile, required for the application to be placed on a workload target.
+            deployment profile, required for the application to be placed on a Workload Target.
     PlacementConstraints:
       type: object
-      description: Placement constraint match expressions required for the application to be placed on a workload target.
+      description: Placement constraint match expressions required for the application to be placed on a Workload Target.
       required: [matchExpressions]
       properties:
         matchExpressions:
           type: array
           items:
             $ref: '#/components/schemas/MatchExpression'
-          description: Match expressions evaluated against the workload target's reported characteristics.
+          description: Match expressions evaluated against the Workload Target's reported characteristics.
     MatchExpression:
       type: object
-      description: An expression used to match a workload target characteristic or one of its properties.
+      description: An expression used to match a Workload Target characteristic or one of its properties.
       required: [key, operator]
       properties:
         key:
