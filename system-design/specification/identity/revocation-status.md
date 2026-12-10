@@ -4,7 +4,7 @@ SPIFFE defines no revocation protocol for an individual SVID, and relies on shor
 
 ## Scope
 
-The rules in this section apply to the MIS of a Trust Domain that advertises `crlUris`, and to every verifier that holds a CRL list. A verifier applies them the same way in the installed and in the enrolled mode, because it verifies peers whatever mode supplied its own SVID.
+The rules in this section apply to the MIS of a Trust Domain that advertises `crlUris`, and to every verifier that holds a CRL list. A verifier applies them the same way in the installed and enrolled modes, because it verifies peers regardless of which mode supplied its own SVID.
 
 Obtaining the CRL list is a separate capability:
 
