@@ -6,7 +6,7 @@ In this release, one manual step remains. Before a principal can enroll, the ope
 
 ## Scope and Conformance
 
-A principal that can generate a key pair that meets the [cryptographic requirements](./svids.md#cryptographic-requirements) MUST implement the [enrolled mode](./credential-provisioning.md#acquisition-modes) and automate its round-trip as this section defines, over the [EST binding](#est-binding). A principal that cannot generate such a key pair implements the installed mode instead, and its product documentation MUST state the reason.
+A principal that can generate a key pair that meets the [cryptographic requirements](./svids.md#cryptographic-requirements) MUST implement the [enrolled mode](./credential-provisioning.md#acquisition-modes) and automate its round-trip as this section defines, over the [EST binding](#est-binding). A principal that cannot generate such a key pair implements the installed mode instead.
 
 The other rules of this section govern automated enrollment and renewal. They apply to a principal while it enrolls or renews automatically, and to an MIS that serves automated enrollment. An MIS is not required to serve it (see [the MIS role](./identity-framework.md#the-mis-role)). The operator decides whether a deployment enrolls automatically or uses the manual round-trip of [issuance by CSR](./credential-provisioning.md#issuance-by-csr). The manual round-trip is not bound by these rules, and remains conformant for testing and as a fallback when the enrollment infrastructure is unavailable.
 
