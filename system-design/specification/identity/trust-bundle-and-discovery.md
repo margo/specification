@@ -1,6 +1,6 @@
 # Trust Bundle and Discovery
 
-The MIS role serves two read-only HTTPS endpoints: an optional **discovery document** that points a client to the Trust Bundle, and the **Trust Bundle retrieval** endpoint itself. Because the MIS is a role rather than a fixed service (see [The MIS role](./identity-framework.md#the-mis-role)), the origin hosting these endpoints is chosen by the MIS implementation; this section constrains only the path convention (when discovery is used) and the response payloads.
+The MIS role serves two read-only HTTPS endpoints: an optional **discovery document** that points a client to the Trust Bundle and to the other MIS-hosted material of the Trust Domain, and the **Trust Bundle retrieval** endpoint itself. The enrollment endpoint is defined in the [EST binding](./enrollment-and-renewal.md#est-binding), and the CRLs in [Revocation Status](./revocation-status.md). Because the MIS is a role rather than a fixed service (see [The MIS role](./identity-framework.md#the-mis-role)), the origin hosting these endpoints is chosen by the MIS implementation; this section constrains only the path convention (when discovery is used) and the response payloads.
 
 Both endpoints MUST be served over HTTPS authenticated per [initial trust bootstrap](./tls-requirements.md#initial-trust-bootstrap), and a client MUST tolerate unknown response fields so that future revisions can add fields without breaking existing implementations.
 
@@ -8,9 +8,9 @@ A machine-readable description of both endpoints is available as the [Trust Bund
 
 ## Discovery Document Endpoint
 
-The discovery document is an optional entry point to a Trust Domain that points a client to the Trust Bundle URI. Each document describes exactly one Trust Domain.
+The discovery document is an optional entry point to a Trust Domain that points a client to the Trust Bundle URI and, where the Trust Domain offers them, to its enrollment endpoint and its CRLs. Each document describes exactly one Trust Domain.
 
-When discovery is used, an origin serving exactly one Trust Domain SHOULD expose the document at `GET /.well-known/margo`; an origin serving several Trust Domains MAY use other absolute HTTPS URLs. When discovery is not used, the Trust Bundle URI is supplied by operator-provided configuration.
+When discovery is used, an origin serving exactly one Trust Domain SHOULD expose the document at `GET /.well-known/margo`; an origin serving several Trust Domains MAY use other absolute HTTPS URLs. When discovery is not used, the Trust Bundle URI and the enrollment endpoint URL are supplied by operator-provided configuration, and the client holds no CRL list (see [operating without revocation status](./revocation-status.md#operating-without-revocation-status)).
 
 The endpoint requires no authentication at the application layer; the transport is authenticated per [initial trust bootstrap](./tls-requirements.md#initial-trust-bootstrap).
 
@@ -43,8 +43,12 @@ The path above is the default convention; an origin serving several Trust Domain
 | :---- | :--- | :-------- | :---------- |
 | `trustDomain` | string | Y | Identifier of the Trust Domain (for example, `factory.example`). Every SPIFFE ID issued by the MIS MUST belong to this Trust Domain. |
 | `trustBundleUri` | string | Y | Absolute HTTPS URL to the **SPIFFE bundle** for this Trust Domain, conforming to the [SPIFFE bundle format](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Trust_Domain_and_Bundle.md#4-spiffe-bundle-format) and holding the domain's authoritative trust anchors. The resource SHOULD expose an `ETag` for cache revalidation. |
+| `estBaseUri` | string | N | Absolute HTTPS URL of the [enrollment endpoint](./enrollment-and-renewal.md#enrollment-endpoint), complete up to the EST operation segment. Required where the Trust Domain serves principals in the enrolled mode over the [EST binding](./enrollment-and-renewal.md#est-binding). |
+| `crlUris` | array of strings | N | Absolute URLs of the Trust Domain's CRLs, one for each issuing CA (see [distributing revocation status](./revocation-status.md#distributing-revocation-status)). Required where the Trust Domain offers revocation status. Plain HTTP is permitted, because a CRL authenticates itself. |
 
 A client MUST ignore unknown fields in the discovery document.
+
+A client that enrolls over the EST binding applies the origin rule of the [Trust Bundle retrieval endpoint](#trust-bundle-retrieval-endpoint) to `estBaseUri` as well (see [locating the enrollment endpoint](./enrollment-and-renewal.md#locating-the-enrollment-endpoint)). The interval at which a client that consults CRLs refreshes the discovery document is given in [retrieval](./revocation-status.md#retrieval).
 
 A client that already holds an SVID MUST verify that the document's `trustDomain` matches the trust domain of its own SPIFFE ID, and MUST reject the document on a mismatch. On an origin serving several Trust Domains, this check catches a client pointed at the wrong Trust Domain's document. The check does not authenticate the document: an attacker who controls the document can copy the expected `trustDomain` into it.
 
@@ -62,7 +66,9 @@ Response (`200 OK`):
 ```json
 {
   "trustDomain": "factory.example",
-  "trustBundleUri": "https://mis.factory.example/.well-known/spiffe/bundle.json"
+  "trustBundleUri": "https://mis.factory.example/.well-known/spiffe/bundle.json",
+  "estBaseUri": "https://mis.factory.example/.well-known/est",
+  "crlUris": ["http://mis.factory.example/crl/issuing-ca.crl"]
 }
 ```
 

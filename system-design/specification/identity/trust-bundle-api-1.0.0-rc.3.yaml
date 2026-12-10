@@ -4,8 +4,10 @@ info:
   version: 1.0.0-rc.3
   description: >
     Read-only HTTPS endpoints served by the Margo Identity Service (MIS) role:
-    an optional discovery document that points a client to the Trust Bundle,
-    and the SPIFFE bundle retrieval endpoint.
+    an optional discovery document that points a client to the Trust Bundle
+    and to the other MIS-hosted material of the Trust Domain, and the SPIFFE
+    bundle retrieval endpoint. The EST enrollment endpoint and the CRLs that
+    the discovery document can point to are not described here.
 
 
     Both endpoints are served over HTTPS. Because a client cannot yet validate
@@ -30,11 +32,14 @@ paths:
       summary: Retrieve the Trust Domain discovery document
       description: >
         Optional entry point to a Trust Domain that points a client to the
-        Trust Bundle URI. Each document describes exactly one Trust Domain.
+        Trust Bundle URI and, where the Trust Domain offers them, to its
+        enrollment endpoint and its CRLs. Each document describes exactly one
+        Trust Domain.
         An origin serving exactly one Trust Domain SHOULD expose the document
         at this well-known path; an origin serving several Trust Domains MAY
         use other absolute HTTPS URLs. When discovery is not used, the Trust
-        Bundle URI is supplied by operator-provided configuration.
+        Bundle URI and the enrollment endpoint URL are supplied by
+        operator-provided configuration, and the client holds no CRL list.
       parameters:
         - name: If-None-Match
           in: header
@@ -214,6 +219,28 @@ components:
             bundle holds the authoritative trust anchors for the Trust Domain.
           examples:
             - https://mis.factory.example/.well-known/spiffe/bundle.json
+        estBaseUri:
+          type: string
+          format: uri
+          description: >
+            Absolute HTTPS URL of the EST enrollment endpoint, complete up to
+            the operation segment. A principal joins /simpleenroll,
+            /simplereenroll, or /cacerts to it with exactly one slash.
+            Required where the Trust Domain serves principals in the enrolled
+            mode over the EST binding.
+          examples:
+            - https://mis.factory.example/.well-known/est
+        crlUris:
+          type: array
+          description: >
+            Absolute URLs of the Trust Domain's CRLs, one for each issuing CA.
+            Required where the Trust Domain offers revocation status. Plain
+            HTTP is permitted, because a CRL authenticates itself.
+          items:
+            type: string
+            format: uri
+          examples:
+            - - http://mis.factory.example/crl/issuing-ca.crl
 
     SpiffeBundle:
       type: object
