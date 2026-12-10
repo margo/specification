@@ -8,7 +8,7 @@ MIAF defines:
 - an **X.509-SVID** profile (an X.509 certificate carrying a SPIFFE ID in its URI SAN) as the credential a component presents;
 - the **SPIFFE bundle** (a JWK Set per [RFC 7517](https://datatracker.ietf.org/doc/html/rfc7517)) as the format for distributing trust anchors, located through an optional [discovery document](./trust-bundle-and-discovery.md);
 - the **Margo Identity Service (MIS)** as the identity-authority role within a Trust Domain; and
-- a cryptographic and [TLS baseline](./tls-requirements.md) shared by all Margo components, with authentication by mTLS using X.509-SVIDs validated against the Trust Bundle.
+- a [cryptographic baseline](./svids.md#cryptographic-requirements) for SVIDs and a [TLS baseline](./tls-requirements.md) for the connections that MIAF governs, with authentication between principals by mTLS using X.509-SVIDs validated against the Trust Bundle.
 
 The framework is generic: it does not define a specific identity profile. Identity profiles are layered on top. The [Margo WFM Identity Profile](./wfm-identity-profile.md) is the first such profile, naming WFMs and WFM Clients and applying MIAF authentication to the [Margo Management Interface](../margo-management-interface/api-requirements-and-security.md). [Enrollment and Renewal](./enrollment-and-renewal.md) automates how these principals obtain and renew their SVIDs, and [Revocation Status](./revocation-status.md) defines how a verifier learns that a peer's SVID was revoked.
 
@@ -60,6 +60,8 @@ MIAF is a general foundation: any Margo component MAY adopt it, and future ident
 - the **MIS trust endpoints**: the discovery document and Trust Bundle retrieval described in [Trust Bundle and Discovery Endpoints](./trust-bundle-and-discovery.md);
 - the **MIS enrollment endpoint** and the CRLs of the Trust Domain, described in [Enrollment and Renewal](./enrollment-and-renewal.md#est-binding) and [Revocation Status](./revocation-status.md); and
 - the **Workload Fleet Management interface**, through the [WFM Identity Profile](./wfm-identity-profile.md), which is the only identity profile defined so far.
+
+These interfaces are of two kinds. On an interface between principals, such as the Workload Fleet Management interface, both ends authenticate each other with X.509-SVIDs, and an identity profile defines the principals and what they may call. On the MIS endpoints, only the client is a principal. The MIS is a role, not a principal: it authenticates with a server certificate that the principal validates against its [initial-trust anchors or pins](./tls-requirements.md#initial-trust-bootstrap), and this framework defines its endpoints directly, without an identity profile. The rules for principals apply to the principal's end of these connections, and the MIS follows the rules of [the MIS role](#the-mis-role).
 
 Other Margo components (the Device Fleet Manager, observability collectors, or component registries, for example) MAY hold MIAF identities, but no identity profile is defined for their interfaces yet, so how they authenticate is not governed here until such a profile exists. For an interface into an external ecosystem that carries its own established authentication convention (such as an OCI registry), a component's X.509-SVID is expected to serve as the root credential it uses to obtain an ecosystem-native credential, rather than as the wire-level authentication mechanism itself.
 
