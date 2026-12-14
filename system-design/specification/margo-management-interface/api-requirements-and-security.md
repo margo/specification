@@ -1,13 +1,13 @@
 # API Requirements and Security Details
 ## General Requirements
 - The Workload Fleet Management supplier MUST implement the server side of the API specification contract.
-- The Device supplier, via its WFM Client, MUST implement the client side of the API specification contract.
+- The compute supplier, via its WFM Client, MUST implement the client side of the API specification contract.
 
 Below is a breakdown of the two major categories these requirements fall under:
 
 1. Workload management functions
-    - Set Desired State(s) assigned to particular device clients
-2. Device client specific functions
+    - Set Desired State(s) assigned to particular WFM Clients
+2. WFM Client specific functions
     - Profile Reporting
     - Workload Status deployment reporting
 	
@@ -30,9 +30,9 @@ Authentication is mutual TLS per the MIAF [TLS requirements](../identity/tls-req
 
 The caller identity for every request is the authenticated WFM Client SPIFFE ID; the request itself does not carry it. A WFM derives the caller from the SPIFFE ID, not from any identifier in the request path or body.
 
-Every Management Interface endpoint is scoped to the authenticated caller. A WFM determines from the caller's identity which devices that client is responsible for and which deployments are assigned to them. Where a request path carries a resource identifier, for example `{deviceId}` or `{digest}`, the WFM looks that identifier up only among the resources in the caller's scope. A WFM MUST NOT expose or mutate a resource outside the caller's scope.
+Every Management Interface endpoint is scoped to the authenticated caller. A WFM determines from the caller's identity which Workload Targets that client is responsible for and which deployments are assigned to them. Where a request path carries a resource identifier, for example `{workloadTargetId}` or `{digest}`, the WFM looks that identifier up only among the resources in the caller's scope. A WFM MUST NOT expose or mutate a resource outside the caller's scope.
 
-A `deviceId` is not a global name: it identifies a device only within the scope of one WFM Client. The binding between a `deviceId` and the caller's identity is established by the client itself, when it first reports the profile for that device (see [Profile](../margo-management-interface/profiles.md)), and every later reference to that `deviceId` is resolved within the reporting client's scope. Because the scope is derived from the authenticated SPIFFE ID, a client cannot register, read, or mutate a device in another client's scope: two clients reporting the same `deviceId` string address two unrelated device records. A WFM MAY additionally constrain, by local policy, which `deviceId`s a given client is allowed to report; such policy is deployment-specific and out of scope for this specification.
+A `workloadTargetId` is not a global name: it identifies a Workload Target only within the scope of one WFM Client. The binding between a `workloadTargetId` and the caller's identity is established by the client itself, when it first reports the profile for that Workload Target (see [Profile](../margo-management-interface/profiles.md)), and every later reference to that `workloadTargetId` is resolved within the reporting client's scope. Because the scope is derived from the authenticated SPIFFE ID, a client cannot register, read, or mutate a Workload Target in another client's scope: two clients reporting the same `workloadTargetId` string address two unrelated Workload Target records. A WFM MAY additionally constrain, by local policy, which `workloadTargetId`s a given client is allowed to report; such policy is deployment-specific and out of scope for this specification.
 
 The WFM authorizes each request using local policy keyed on the authenticated WFM Client identity, and MAY deny a request from a still-valid credential, per [Authorization](../identity/wfm-identity-profile.md#authorization). When a WFM denies a request by local policy (for example, a retired client relationship), it SHOULD respond `403 Forbidden` with an [RFC 9457](https://datatracker.ietf.org/doc/html/rfc9457) Problem Details body (`Content-Type: application/problem+json`). The body uses the [`not-authorized`](../problem-types.md#not-authorized) problem type:
 
@@ -59,7 +59,7 @@ The standard error response structure is:
   "title": "Invalid Request",
   "status": 400,
   "detail": "Malformed request body.",
-  "instance": "/api/v1/profile/device-1"
+  "instance": "/api/v1/profile/target-1"
 }
 ```
 
@@ -92,11 +92,11 @@ Clients MUST:
 - Apply `backoffStrategy` when retrying
 
 
-## Extended Device Downtime
-Interface patterns MUST support extended device communication downtime.
+## Extended WFM Client Downtime
+Interface patterns MUST support extended WFM Client communication downtime.
 
 - The Management Interface MUST allow an end user to configure the following:
-	- Downtime configuration - ensures the device's management client is not retrying communication when operating under a known downtime. Additionally, communication errors MUST be ignored during this configurable period.
-	- Polling Interval Period - describes a configurable time period indicating the hours in which the device's management client checks for updates to the device's desired state.
-	- Polling Interval Rate - describes the rate for how frequently the device's management client checks for updates to the device's desire state.
-- Running the device's management client as containerized services is preferred. By following Margo application packaging guidelines, it makes the management interface easier to lifecycle manage, however this is not required.
+	- Downtime configuration - ensures the WFM Client is not retrying communication when operating under a known downtime. Additionally, communication errors MUST be ignored during this configurable period.
+	- Polling Interval Period - describes a configurable time period indicating the hours in which the WFM Client checks for updates to its desired state.
+	- Polling Interval Rate - describes the rate for how frequently the WFM Client checks for updates to its desired state.
+- Running the WFM Client as containerized services is preferred. By following Margo application packaging guidelines, it makes the management interface easier to lifecycle manage, however this is not required.

@@ -1,84 +1,84 @@
 # Collecting Workload Observability Data
 
-For workload hosting devices there MUST be at least one OpenTelemetry collector deployed to collect the observability data required below. The Device owner MAY choose to deploy multiple OpenTelemetry collectors with each collector receiving different parts of the observability data required below as long as all required observability data is collected.
+For Workload Targets that host workloads there MUST be at least one OpenTelemetry collector deployed to collect the observability data required below. The compute supplier MAY choose to deploy multiple OpenTelemetry collectors with each collector receiving different parts of the observability data required below as long as all required observability data is collected.
 
-The device owner MAY choose the deployment model they wish to follow but MUST use one of the following approaches.
+The compute supplier MAY choose the deployment model they wish to follow but MUST use one of the following approaches.
 
 ![Deployment Model - Multi-Node Deployment](../../figures/System-design-observability-deployment1.drawio.svg)
 
-For multi-node capable devices the device owner MAY chose to use the DaemonSet deployment model to ensure there is an OpenTelemetry collector running on each node.
+For multi-node capable Workload Targets the compute supplier MAY chose to use the DaemonSet deployment model to ensure there is an OpenTelemetry collector running on each node.
 
 ![Deployment Model - DaemonSet](../../figures/System-design-observability-deployment2.drawio.svg)
 
-For multi-node capable devices the device owner MUST ensure the communication between workloads, and collector, from one node to a collector on a different node is secure.
+For multi-node capable Workload Targets the compute supplier MUST ensure the communication between workloads, and collector, from one node to a collector on a different node is secure.
 
-The device owner MUST NOT require the use of the sidecar deployment model at this time since this requires the pods/containers to have foreknowledge of this deployment model.
+The compute supplier MUST NOT require the use of the sidecar deployment model at this time since this requires the pods/containers to have foreknowledge of this deployment model.
 
 > **Action:** Some more research needs to be done here. If there is a way to do this dynamically without requiring the workload supplier to include special attributes on their pods then it may be allowed.
 
-The device owner MUST NOT pre-configure exporters to send observability data from the device because the end user must control what observability data is exported.
+The compute supplier MUST NOT pre-configure exporters to send observability data from the Workload Target because the end user must control what observability data is exported.
 
-The device owner MUST NOT attempt to inject auto-instrumentation (by using the [OpenTelemetry operator](https://github.com/open-telemetry/opentelemetry-operator#opentelemetry-auto-instrumentation-injection) for example) into any Margo-conformant workloads running on the device that are not owned by the device owner.
+The compute supplier MUST NOT attempt to inject auto-instrumentation (by using the [OpenTelemetry operator](https://github.com/open-telemetry/opentelemetry-operator#opentelemetry-auto-instrumentation-injection) for example) into any Margo-conformant workloads running on the Workload Target that are not owned by the compute supplier.
 
-Device owners are NOT required to provide backends for consuming observability data on their devices.
+Compute suppliers are NOT required to provide backends for consuming observability data on the Workload Targets they supply.
 
 > **Note:** See the [workload observability overview](../../overview/workload-observability.md) page for more information about workload observability.
 
 ## Container Platform Observability Requirements
 
-In order to allow for monitoring the chosen container platform's state the device owner MUST ensure the following observability data is being collected and made available for export from the OpenTelemetry collector(s) on the workload hosting device
+In order to allow for monitoring the chosen container platform's state the compute supplier MUST ensure the following observability data is being collected and made available for export from the OpenTelemetry collector(s) on the Workload Target
 
 ### Kubernetes
 
-For devices running Kubernetes the following is a minimum list of observability data that MUST be provided. The device owner MAY choose to provide additional observability data if they wish.
+For Workload Targets running Kubernetes the following is a minimum list of observability data that MUST be provided. The compute supplier MAY choose to provide additional observability data if they wish.
 
 - Cluster (both single or multiple node) observability data MUST be collected.
-  - It is recommended the Device Owner use the [Kubernetes Cluster Receiver](https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-cluster-receiver) with the default configuration to collect this information but using this receiver is not required.
-  - If the Device Owner chooses not to use the Kubernetes Cluster Receiver they MUST provide the same output as the Kubernetes Cluster Receiver's default configuration.
+  - It is recommended the compute supplier use the [Kubernetes Cluster Receiver](https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-cluster-receiver) with the default configuration to collect this information but using this receiver is not required.
+  - If the compute supplier chooses not to use the Kubernetes Cluster Receiver they MUST provide the same output as the Kubernetes Cluster Receiver's default configuration.
 
   > **Note:** Please see the [information below](#workload-observability-default-telemetry) for the default metrics emitted by the Kubernetes Cluster Receiver.
 
 - Cluster events observability data MUST be collected.
-  - It is recommended the Device Owner use either the [Kubernetes Objects Receiver](https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-objects-receiver) or [Kubernetes Events Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/k8seventsreceiver/README.md) with the default configuration to collect this information but using either of these receivers is not required.
-  - If the Device Owner chooses not to use either the Kubernetes Object Receiver or Kubernetes Events Receiver they MUST provide the same output as these Kubernetes Events Receiver's default configuration.
+  - It is recommended the compute supplier use either the [Kubernetes Objects Receiver](https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-objects-receiver) or [Kubernetes Events Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/k8seventsreceiver/README.md) with the default configuration to collect this information but using either of these receivers is not required.
+  - If the compute supplier chooses not to use either the Kubernetes Object Receiver or Kubernetes Events Receiver they MUST provide the same output as these Kubernetes Events Receiver's default configuration.
 
-> **Action:** Need to determine which namespaces should be included. All of them, or just the ones the device owner is responsible for creating.
+> **Action:** Need to determine which namespaces should be included. All of them, or just the ones the compute supplier is responsible for creating.
 >
 > **Action:** The Kubernetes objects receiver needs to be configured to export events and other resource logs so we'll need to document something additional for this receiver.
 
 - Node, Pod and Container observability data MUST be collected.
-  - It is recommended the Device Owner use the [Kubelet Stats Receiver](https://opentelemetry.io/docs/kubernetes/collector/components/#kubeletstats-receiver) with the default configuration to collect this information but using this receiver is not required.
-  - If the Device Owner chooses not to use the Kubelet Stats Receiver they MUST provide the same output as the Kubelet Stats Receiver's default configuration.
+  - It is recommended the compute supplier use the [Kubelet Stats Receiver](https://opentelemetry.io/docs/kubernetes/collector/components/#kubeletstats-receiver) with the default configuration to collect this information but using this receiver is not required.
+  - If the compute supplier chooses not to use the Kubelet Stats Receiver they MUST provide the same output as the Kubelet Stats Receiver's default configuration.
 
   > **Note:** Please see the [information below](#workload-observability-default-telemetry) for the default metrics emitted by the Kubelet Stats Receiver.
 
 - Metadata identifying the observability data's source MUST be added to the received observability data.
-  - It is recommend the Device Owner use the [Kubernetes Attributes Processor](https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-attributes-processor) with the default configuration to enhance the observability data with this additional metadata but using this processor is not required.
-  - If the Device Owner chooses not to use the Kubernetes Attributes Processor they MUST provide the same metadata as the Kubernetes Attributes Processor's default configuration
+  - It is recommend the compute supplier use the [Kubernetes Attributes Processor](https://opentelemetry.io/docs/kubernetes/collector/components/#kubernetes-attributes-processor) with the default configuration to enhance the observability data with this additional metadata but using this processor is not required.
+  - If the compute supplier chooses not to use the Kubernetes Attributes Processor they MUST provide the same metadata as the Kubernetes Attributes Processor's default configuration
 
   > **Note:** Please see the [information below](#workload-observability-default-telemetry) for the default attributes added by the Kubernetes Attributes Processor.
 
-### Compose-based Devices
+### Compose-based Workload Targets
 
-For devices with runtimes supporting compose deployment technologies, such as Docker or Podman, the following is a minimum list of observability data that MUST be provided. The device owner MAY choose to provide additional observability data if they wish.
+For Workload Targets with runtimes supporting compose deployment technologies, such as Docker or Podman, the following is a minimum list of observability data that MUST be provided. The compute supplier MAY choose to provide additional observability data if they wish.
 
 - Container observability data MUST be collected.
-  - It is recommended the Device Owner use the [Docker Stats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/dockerstatsreceiver/README.md) or [Podman Stats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/podmanreceiver/README.md) with the default configuration to collect this information but using either of these receivers is not required.
-  - If the Device Owner chooses not to use either receiver they MUST provide the same output as the receiver's default configuration.
+  - It is recommended the compute supplier use the [Docker Stats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/dockerstatsreceiver/README.md) or [Podman Stats Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/podmanreceiver/README.md) with the default configuration to collect this information but using either of these receivers is not required.
+  - If the compute supplier chooses not to use either receiver they MUST provide the same output as the receiver's default configuration.
 
   > **Note:** Please see the [information below](#workload-observability-default-telemetry) for the default metrics emitted by the Docker Stats and Podman Stats Receivers.
 
 ### General
 
 - The collector MUST receive data using the [OTLP](https://opentelemetry.io/docs/specs/otlp/) format.
-  - It is recommended the Device Owner use the [OTLP Receiver](https://github.com/open-telemetry/opentelemetry-collector/blob/main/receiver/otlpreceiver/README.md) to allow workloads to send observability data to the collector.
-  - If the Device Owner chooses not to use the OTLP Receiver they MUST provide the same functionality as the OTLP receiver.
+  - It is recommended the compute supplier use the [OTLP Receiver](https://github.com/open-telemetry/opentelemetry-collector/blob/main/receiver/otlpreceiver/README.md) to allow workloads to send observability data to the collector.
+  - If the compute supplier chooses not to use the OTLP Receiver they MUST provide the same functionality as the OTLP receiver.
 
-> **Action:** We will need to determine if there is additional information the device owner needs to include as attributes for each message to ensure the source can be identified. For example, we may require a device device Id attribute.
+> **Action:** We will need to determine if there is additional information the compute supplier needs to include as attributes for each message to ensure the source can be identified. For example, we may require a `workloadTargetId` attribute.
 
 - Host observability data MUST be collected.
-  - It is recommended the Device Owner use the [Host Metrics Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/hostmetricsreceiver/README.md) with the default configuration to collect this information but using this receiver is not required.
-  - If the Device Owner chooses not to use the Host Metrics Receiver they MUST provided the same output as the Host Metrics Receiver's default configuration.
+  - It is recommended the compute supplier use the [Host Metrics Receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/hostmetricsreceiver/README.md) with the default configuration to collect this information but using this receiver is not required.
+  - If the compute supplier chooses not to use the Host Metrics Receiver they MUST provided the same output as the Host Metrics Receiver's default configuration.
 
   > **Note:** Please see the [information below](#workload-observability-default-telemetry) for the default metrics emitted by the Host Metrics Receivers.
 
@@ -86,17 +86,17 @@ For devices with runtimes supporting compose deployment technologies, such as Do
 
 For several reasons, it is recommended the Workload Fleet Management Client be deployed as a containerized workload. If it is deployed this way, the workload's resource utilization observability data is captured automatically as part of the container platform observability requirements.
 
-If the device owner chooses not to deploy the Workload Fleet Management Client as a containerized workload they MUST ensure the following resource usage observability data is available from the OpenTelemetry collector for their client.
+If the compute supplier chooses not to deploy the Workload Fleet Management Client as a containerized workload they MUST ensure the following resource usage observability data is available from the OpenTelemetry collector for their client.
 
 > **Action:** Need to do research to determine if this makes sense, or not, when the client is not running as a containerized workload. We may have to leave it up to what is covered through device observability for this case. If it is possible, and makes sense, we need to define what should be provided.
 
-In addition to the resource utilization data the Workload Fleet Management Client MUST also send the following minimum set of workload observability data to the open telemetry collector on the workload hosting device. The device owner MAY choose to provided additional observability data if they wish.
+In addition to the resource utilization data the Workload Fleet Management Client MUST also send the following minimum set of workload observability data to the open telemetry collector on the Workload Target. The compute supplier MAY choose to provided additional observability data if they wish.
 
 > **Action:** We need to understand what the WOS/a is going to be doing to determine what this is.
 
 ### Connecting to the OpenTelemetry Collector
 
-In order for a workload to publish its observability data to the collector on the workload hosting device the device owner MUST inject the following environment variables into each container.
+In order for a workload to publish its observability data to the collector on the Workload Target the compute supplier MUST inject the following environment variables into each container.
 
 |Environment Variable|Description|
 |---|---|
@@ -109,14 +109,14 @@ In order for a workload to publish its observability data to the collector on th
 
 ## Exporting Observability Data
 
-End users MUST be able to export observability data from a workload hosting device to collectors, or backends, onsite or in the cloud if they wish to make the information available to enable remote monitoring and diagnostics.
+End users MUST be able to export observability data from a Workload Target to collectors, or backends, onsite or in the cloud if they wish to make the information available to enable remote monitoring and diagnostics.
 
 > **Decision Needed:** There is a dependency on the decisions about using OpenTelemetry instead of the management API approach. If OpenTelemetry is chosen then there would be some subset of data that MUST be exported to the workload fleet manager supplier.
 >
 > **Future Decision:**
 > For MVS1 we have decided the configuration is updated manually. We know this is not ideal because it is error prone and can result in changes being made that should not be made. The current thinking is that the Device Fleet Management Client will be responsible for updating the configuration when the WOS vendor or customer needs to add exports but this is out of scope for MVS1.
 
-OpenTelemetry allows using either a push or pull approach for getting data from a collector. Cloud based workload fleet management or observability platform service vendors should NOT require a pull method for collecting observability data because most end users will not allow devices to be exposed to the internet because of security concerns.
+OpenTelemetry allows using either a push or pull approach for getting data from a collector. Cloud based workload fleet management or observability platform service vendors should NOT require a pull method for collecting observability data because most end users will not allow Workload Targets to be exposed to the internet because of security concerns.
 
 ## Workload Observability Default Telemetry
 
