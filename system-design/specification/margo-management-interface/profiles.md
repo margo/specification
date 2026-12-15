@@ -1,6 +1,6 @@
 # Profiles
 
-Workload Targets MUST provide the workload fleet management service with their characteristics for workloads to be [matched](../applications/application-description.md#placementconstraints-attributes) with appropriate Workload Targets. This is done by calling the `profile` endpoint. Reporting the Workload Target's profile is the first exchange a workload fleet manager client makes after provisioning and connecting to the workload fleet manager service.
+Workload Targets MUST provide the workload fleet management service with their characteristics for workloads to be [matched](../applications/application-description#placementconstraints-attributes) with appropriate Workload Targets. This is done by calling the `profile` endpoint. Reporting the Workload Target's profile is the first exchange a workload fleet manager client makes after provisioning and connecting to the workload fleet manager service. Each [deployment technology specification](../../deployment-technology-specifications/registry.md) defines the characteristics applicable to the specific deployment technology.
 
 The reported profile represents the characteristics delegated exclusively to Margo for workload placement and reconciliation, and may not reflect a Workload Target's total physical capacity or characteristics. The mechanisms used to isolate, reserve, and preserve these resources for exclusive Margo use are implementation-specific and outside the scope of this specification.
 
@@ -72,13 +72,6 @@ Workload fleet managers MUST use the exact percent-decoded `workloadTargetId` va
 ```json
 {
     "characteristics": [{
-        "key": "margo.org/nameplate",
-        "properties": {
-            "vendor": "Northstar Industrial Devices",
-            "modelNumber": "332ANZE1-N1",
-            "serialNumber": "PF45343-AA"
-        }
-    },{
         "key": "margo.org/resource/cpu",
         "properties": {
             "cpus": [{
@@ -114,15 +107,7 @@ Workload fleet managers MUST use the exact percent-decoded `workloadTargetId` va
             }]
         }
     },{
-        "key": "margo.org/services",
-        "properties": {
-            "otelCollector": true
-        }
-    },{
-        "key": "margo.org/deployment/compose",
-        "properties": {}
-    },{
-        "key": "margo.org/deployment/helm",
+        "key": "margo.org/deployment/example",
         "properties": {}
     }]
 }
@@ -136,7 +121,7 @@ Workload fleet managers MUST use the exact percent-decoded `workloadTargetId` va
 
 A workload fleet manager client may represent multiple child Workload Targets by reporting a single aggregate profile to the workload fleet manager. This type of profile is referred to as an opaque gateway. Opaque gateways report the combined characteristics of all the Workload Targets to the WFM as a single `profile`. Because the child Workload Targets are not individually visible to the WFM, an opaque gateway is seen as a single Workload Target and reports the aggregated characteristics for all child Workload Targets the gateway represents.
 
-> Example: An opaque gateway has two child Workload Targets. Each child Workload Target has an ARM64 processor with 2 cores, 5 GB of memory, 32 GB of storage, and 1 Ethernet interface. The gateway will report a profile for 2 CPUs (arm64) with 2 cores each, 10 GB of memory, 64 GB of storage, and 2 Ethernet interfaces. Since the gateway supports the compose deploy technology on its child Workload Target, it will report support for the `margo.org/deployment/compose` characteristic.
+> Example: An opaque gateway has two child Workload Targets. Each child Workload Target has an ARM64 processor with 2 cores, 5 GB of memory, 32 GB of storage, and 1 Ethernet interface. The gateway will report a profile for 2 CPUs (arm64) with 2 cores each, 10 GB of memory, 64 GB of storage, and 2 Ethernet interfaces. Since the gateway supports a deploy technology on its child Workload Target, it will report support for the `margo.org/deployment/example` deployment technology.
 
 ### See-thru gateways
 
@@ -180,13 +165,6 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
     ```json
     {
         "characteristics": [{
-            "key": "margo.org/nameplate",
-            "properties": {
-                "vendor": "Gateway Vendor",
-                "modelNumber": "GW-1000",
-                "serialNumber": "GW12345678"
-            }
-        },{
             "key": "margo.org/resource/cpu",
             "properties": {
                 "cpus": [{
@@ -212,12 +190,7 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
                 }]
             }
         },{
-            "key": "margo.org/services",
-            "properties": {
-                "otelCollector": true
-            }
-        },{
-            "key": "margo.org/deployment/compose",
+            "key": "margo.org/deployment/example",
             "properties": {}
         }]
     }
@@ -232,13 +205,6 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
     ```json
     {
         "characteristics": [{
-            "key": "margo.org/nameplate",
-            "properties": {
-                "vendor": "Vendor ABC",
-                "modelNumber": "DA-2000",
-                "serialNumber": "DA12345678"
-            }
-        },{
             "key": "margo.org/resource/cpu",
             "properties": {
                 "cpus": [{
@@ -272,12 +238,7 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
                 }]
             }
         },{
-            "key": "margo.org/services",
-            "properties": {
-                "otelCollector": true
-            }
-        },{
-            "key": "margo.org/deployment/helm",
+            "key": "margo.org/deployment/example",
             "properties": {}
         }]
     }
@@ -288,223 +249,6 @@ A see-thru gateway MUST report its own profile and the profiles of each Workload
     ```http
     DELETE /api/v1/profile/gateway1%2FtargetA
     ```
-
-## Common Characteristics
-
-> **Note:** The following are temporary characteristics based on what was defined previously for device capabilities to maintain compatibility until new characteristics can be defined as part of separating the core specification from the individual deployment technology specifications.
-
-### Nameplate
-
-Key: `margo.org/nameplate`
-
-#### Nameplate Properties Attributes
-
-| Field      | Type            | Required?       | Description     |
-|------------|-----------------|-----------------|-----------------|
-| vendor | string | Y | Defines the Workload Target's vendor. |
-| modelNumber | string | Y | Defines the Workload Target's model number. |
-| serialNumber | string | Y | Defines the Workload Target's serial number. |
-
-#### Nameplate Example
-
-```json
-{
-    "key": "margo.org/nameplate",
-    "properties": {
-        "vendor": "NorthGate Assemblies",
-        "modelNumber": "DA-2022123B",
-        "serialNumber": "DA20A2349A-1",
-    }
-}
-```
-
-### CPUs
-
-Key: `margo.org/resource/cpu`
-
-#### CPUs Properties Attributes
-
-| Field      | Type            | Required?       | Description     |
-|------------|-----------------|-----------------|-----------------|
-| cores | number | Y | Defines how many cores the CPU has available. Specified as decimal units of CPU cores (e.g., 0.5 is half a core). This is defined by the compute supplier. |
-| architecture | enum | N | Define the CPU's architecture. Must be `amd64`, `arm64` or `arm` |
-
-#### CPUs Example
-
-```json
-{
-    "key": "margo.org/resource/cpu",
-    "properties": {
-        "cpus": [{
-            "cores": 12,
-            "architecture": "amd64"
-        },{
-            "cores": 12,
-            "architecture": "amd64"   
-        }]
-    }
-}
-```
-
-### Memory
-
-Key: `margo.org/resource/memory`
-
-#### Memory Properties Attributes
-
-| Field      | Type            | Required?       | Description     |
-|------------|-----------------|-----------------|-----------------|
-| available | number | Y | The amount of memory, in Gibibytes, available for workloads to utilize on the Workload Target. |
-
-#### Memory Example
-
-```json
-{
-    "key": "margo.org/resource/memory",
-    "properties": {
-        "available": 64
-    }
-}
-```
-
-### Storage
-
-Key: `margo.org/resource/storage`
-
-#### Storage Properties Attributes
-
-| Field      | Type            | Required?       | Description     |
-|------------|-----------------|-----------------|-----------------|
-| available | number | Y | The amount of storage, in Gibibytes, available for workloads to utilize on the Workload Target. |
-
-#### Storage Example
-
-```json
-{
-    "key": "margo.org/resource/storage",
-    "properties": {
-        "available": 1862
-    }
-}
-```
-
-### Peripherals
-
-Indicates the peripherals available on the Workload Target.
-
-Key: `margo.org/peripherals`
-
-#### Peripherals Properties Attributes
-
-| Field      | Type            | Required?       | Description     |
-|------------|-----------------|-----------------|-----------------|
-| type | enum | Y | The type of peripheral available on the Workload Target. Must be `gpu`, `display`, `camera`, `microphone` or `speaker` |
-| manufacturer | string | N | The name of the manufacturer. |
-| model | string | N | The model of the peripheral. |
-
-#### Peripherals Example
-
-```json
-{
-    "key": "margo.org/peripherals",
-    "properties": {
-        "peripherals": [{
-            "type": "gpu",
-            "manufacturer": "NVIDIA",
-        },{
-            "type": "microphone"
-        }]
-    }
-}
-```
-
-### Interfaces
-
-Indicates the interfaces available on the Workload Target.
-
-Key: `margo.org/interfaces`
-
-#### Interfaces Properties Attributes
-
-| Field      | Type            | Required?       | Description     |
-|------------|-----------------|-----------------|-----------------|
-| type | enum | Y | The type of interfaces available on the Workload Target. Must be `ethernet`, `wifi`, `cellular`, `bluetooth`, `usb`, `canbus`, or `rs232` |
-
-#### Interfaces Example
-
-```json
-{
-    "key": "margo.org/interfaces",
-    "properties": {
-        "interfaces": [{
-            "type": "ethernet",
-        },{
-            "type": "wifi"
-        }]
-    }
-}
-```
-
-### Services
-
-Indicates the services available on the Workload Target.
-
-Key: `margo.org/services`
-
-#### Services Properties Attributes
-
-| Field      | Type            | Required?       | Description     |
-|------------|-----------------|-----------------|-----------------|
-| otelCollector | boolean | Y | Reports whether an OpenTelemetry (OTEL) collector is present on the Workload Target. A Workload Target capable of hosting workloads MUST report `true`. |
-
-#### Services Example
-
-```json
-{
-    "key": "margo.org/services",
-    "properties": {
-        "otelCollector": true
-    }
-}
-```
-
-### Compose Deployment Technology Support
-
-Indicates the Workload Target is capable of deploying Compose workloads.
-
-Key: `margo.org/deployment/compose`
-
-#### Compose Deployment Technology Properties Attributes
-
-> **Note:** The properties for the Compose deployment technology will be defined once the deployment technology specifications are separated from the core specification.
-
-#### Compose Deployment Technology Example
-
-```json
-{
-    "key": "margo.org/deployment/compose",
-    "properties": {}
-}
-```
-
-### Helm Deployment Technology Support
-
-Indicates the Workload Target is capable of deploying Helm workloads.
-
-Key: `margo.org/deployment/helm`
-
-#### Helm Deployment Technology Properties Attributes
-
-> **Note:** The properties for the Helm deployment technology will be defined once the deployment technology specifications are separated from the core specification.
-
-#### Helm Deployment Technology Example
-
-```json
-{
-    "key": "margo.org/deployment/helm",
-    "properties": {}
-}
-```
 
 ## Custom Deployment Technologies
 
