@@ -58,7 +58,7 @@ Workload fleet managers MUST use the exact percent-decoded `workloadTargetId` va
 | characteristics | characteristic[] | Y | List of characteristic entries composing the Workload Target's profile. Each key MUST occur at most once in the array. |
 | x-&lt;unique-name&gt;-extensions | map[string]interface{} | N | Allows addition of an arbitrary JSON object whose contents suppliers use to provide vendor-specific functionality beyond what is defined in the Margo specification. See the [Specification Extensions](#specification-extensions) section below for more details. |
 
-> **Note:** The individual deployment technology specifications will define which characteristics should be reported. For now, report whatever characteristics are applicable from the temporary [Common Characteristics](#common-characteristics) described below.
+> **Note:** The characteristics to report are defined by each [deployment technology specification](../../deployment-technology-specifications/registry.md) the Workload Target supports.
 
 ## Characteristic Attributes
 
