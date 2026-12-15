@@ -1,0 +1,11 @@
+{
+  "title": "Margo Management Interface",
+  "pages": [
+    "api-requirements-and-security",
+    "profiles",
+    "profile-mapping",
+    "desired-state",
+    "deployment-status",
+    "management-interface-swagger"
+  ]
+}
