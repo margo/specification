@@ -23,6 +23,10 @@ This design allows the Workload Fleet Management Client to choose the optimal re
 The Workload Fleet Management Client compares the manifest with its current state and reconciles any differences by deploying, updating, or removing workloads.
 For every change in deployment state - including installation, updates, removals, and failures - the client MUST report the corresponding status to the WFM using the [Deployment Status API](../margo-management-interface/deployment-status.md).
 
+Before installation or update, the WFM Client resolves device-sourced parameters that target components in the selected deployment profile against the selected Workload Target's [local install context](../workload-targets/workload-target-requirements.md#device-sourced-application-parameters). Parameters with no targets in that profile MUST be ignored, rather than resolved. The WFM Client MUST use the context of the exact selected target, including when a gateway chooses a child target, and MUST NOT use an aggregate or another target's context.
+
+The WFM Client MUST validate a resolved value against the device-source contract, not against the Application Description's configuration schema for human input. A missing key uses the fallback if one is defined; otherwise the client MUST fail the deployment if the source is required, or omit the parameter if it is optional. An invalid value or unexpected type MUST cause a reported deployment failure even if a fallback exists or the source is optional. An empty string is a supplied value, not a missing key. The WFM Client MUST NOT log resolved values.
+
 ## Endpoints: State Manifest
 
 This section defines the API endpoint used by a client to retrieve the State Manifest from the Workload Fleet Manager, representing the complete desired workload configuration assigned to the client and the Workload Targets it is responsible for.
@@ -338,7 +342,11 @@ spec:
 {%- set parameters_slot = schemaview.get_slot("parameters") -%}
 {%- set is_map_key = parameters_slot and parameters_slot.range == c.name and not parameters_slot.inlined_as_list and slot.identifier %}
 {%- if not is_map_key %}
+{%- if c.name == "Parameter" and slot.name == "value" %}
+| {{ display_slot_name(slot.name) }} | <*see description*> | {% if slot.required == True %} Y {% else %} N {% endif %} | {{ slot.description }}|
+{%- else %}
 | {{ display_slot_name(slot.name) }} | {{ format_range(slot) }} | {% if slot.required == True %} Y {% else %} N {% endif %} | {{ slot.description }}|
+{%- endif %}
 {%- endif %}
 {%- endfor %}
 {%- endif %}

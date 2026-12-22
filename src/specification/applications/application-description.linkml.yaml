@@ -55,8 +55,10 @@ classes:
         description: >-
           Parameters element specifying the configurable parameters to use when installing, or updating, the application.
           Defined as a map where each key is the user-defined parameter name (e.g. `mysqlDatabase:`, `greeting:`, `idpName:`, `myAppEndpoint:`),
-          and value would be Parameter object, i.e. map[string]Parameter. When generating a deployment specification, the Workload Fleet Manager (WFM) MUST use a user-provided value when available.
-          If no user-provided value exists, the WFM MUST use the parameter's default value when defined. If neither a user-provided value nor a default value exists, the WFM MUST omit the parameter from the deployment specification.
+          and value would be Parameter object, i.e. map[string]Parameter. When generating a deployment specification, the Workload Fleet Manager (WFM) MUST use a user-provided value when available and omit `valueFrom` for that parameter.
+          An explicitly supplied empty string, zero, or false is a value, not an absent value.
+          Otherwise, if `valueFrom` is defined, the WFM MUST pass it and any default `value` as a fallback to the WFM Client for local resolution.
+          If no user-provided value or `valueFrom` exists, the WFM MUST use the default value when defined and otherwise omit the parameter.
           The WFM MUST NOT serialize unresolved parameters as `null` or as data type-specific empty values. See the [Parameter](#parameter-attributes) section below.
         range: Parameter 
         multivalued: true
@@ -529,6 +531,17 @@ classes:
       This object is used to build a property bag, i.e. `parameters`, defined in application description.
       See `parameters` attribute under [ApplicationDescription Attributes](#top-level-attributes) section for better understanding.
     rank: 90
+    all_of:
+      - slot_conditions:
+          value:
+            any_of:
+              - range: boolean
+              - range: integer
+              - range: double
+              - range: string
+          valueFrom:
+            any_of:
+              - range: ValueFrom
     attributes:
       name: 
         description: Name of the parameter.
@@ -538,7 +551,7 @@ classes:
         range: string
       value:
         description: >-
-          The parameter's default value. 
+          The parameter's default value. When `valueFrom` is defined, this is the fallback used if the referenced device key is missing.
           Accepted data types are string, integer, double, boolean, array[string], array[integer], array[double], array[boolean].
         rank: 20
         any_of: #support for arrays still TBD
@@ -546,6 +559,13 @@ classes:
           - range: integer
           - range: double
           - range: string
+      valueFrom:
+        description: >-
+          Optional source for a value resolved by the selected Workload Target. See [ValueFrom](#valuefrom-attributes).
+          The WFM Client resolves the source before applying the parameter to an applicable component, unless a user-provided value takes precedence.
+        range: ValueFrom
+        inlined: true
+        rank: 25
       targets:
         description: >-
           Used to indicate which component the value should be applied to when installing, or updating, the application. 
@@ -556,6 +576,39 @@ classes:
         multivalued: true
         inlined: true
         inlined_as_list: true
+
+  ValueFrom:
+    description: Source of a parameter value.
+    rank: 91
+    attributes:
+      device:
+        description: A value from the selected Workload Target's local install context.
+        range: DeviceValueSource
+        required: true
+        inlined: true
+        rank: 10
+
+  DeviceValueSource:
+    description: Reference to a value supplied by the selected Workload Target.
+    rank: 92
+    all_of:
+      - slot_conditions:
+          required:
+            any_of:
+              - range: boolean
+    attributes:
+      key:
+        description: The namespaced key in the selected Workload Target's local install context.
+        range: string
+        required: true
+        pattern: '^.+$'
+        rank: 10
+      required:
+        description: >-
+          Defaults to true. If the key is missing and no fallback value is defined,
+          deployment MUST fail when true and the parameter MUST be omitted when false.
+        range: boolean
+        rank: 20
 
   Target:
     description: Specifies where the parameter applies in the deployment.
@@ -690,7 +743,7 @@ classes:
         description: >-
           If true, a user MAY leave the value unspecified. Default is false if not provided.
           This attribute controls validation of user input and does not define how values are serialized into a deployment specification.
-          If the user does not specify a value and there is no default value, the Workload Fleet Manager (WFM) MUST omit the parameter from the deployment specification and MUST NOT serialize the parameter as null or as a data type-specific empty value.
+          If the user does not specify a value, the Workload Fleet Manager (WFM) handles `valueFrom` and the default as described in [parameters](#top-level-attributes); it MUST NOT serialize an unresolved parameter as null or as a data type-specific empty value.
         rank: 30
         range: boolean
         required: false
@@ -719,7 +772,7 @@ classes:
         description: >-
           If true, a user MAY leave the value unspecified. Default is false if not provided.
           This attribute controls validation of user input and does not define how values are serialized into a deployment specification.
-          If the user does not specify a value and there is no default value, the Workload Fleet Manager (WFM) MUST omit the parameter from the deployment specification and MUST NOT serialize the parameter as null or as a data type-specific empty value.
+          If the user does not specify a value, the Workload Fleet Manager (WFM) handles `valueFrom` and the default as described in [parameters](#top-level-attributes); it MUST NOT serialize an unresolved parameter as null or as a data type-specific empty value.
         rank: 30
         range: boolean
         required: false
@@ -733,7 +786,7 @@ classes:
         description: >-
           If true, a user MAY leave the value unspecified. Default is false if not provided.
           This attribute controls validation of user input and does not define how values are serialized into a deployment specification.
-          If the user does not specify a value and there is no default value, the Workload Fleet Manager (WFM) MUST omit the parameter from the deployment specification and MUST NOT serialize the parameter as null or as a data type-specific empty value.
+          If the user does not specify a value, the Workload Fleet Manager (WFM) handles `valueFrom` and the default as described in [parameters](#top-level-attributes); it MUST NOT serialize an unresolved parameter as null or as a data type-specific empty value.
         rank: 30
         range: boolean
         required: false
@@ -757,7 +810,7 @@ classes:
         description: >-
           If true, a user MAY leave the value unspecified. Default is false if not provided.
           This attribute controls validation of user input and does not define how values are serialized into a deployment specification.
-          If the user does not specify a value and there is no default value, the Workload Fleet Manager (WFM) MUST omit the parameter from the deployment specification and MUST NOT serialize the parameter as null or as a data type-specific empty value.
+          If the user does not specify a value, the Workload Fleet Manager (WFM) handles `valueFrom` and the default as described in [parameters](#top-level-attributes); it MUST NOT serialize an unresolved parameter as null or as a data type-specific empty value.
         rank: 30
         range: boolean
         required: false
@@ -791,7 +844,7 @@ classes:
         description: >-
           If true, a user MAY leave the value unspecified. Default is false if not provided.
           This attribute controls validation of user input and does not define how values are serialized into a deployment specification.
-          If the user does not specify a value and there is no default value, the Workload Fleet Manager (WFM) MUST omit the parameter from the deployment specification and MUST NOT serialize the parameter as null or as a data type-specific empty value.
+          If the user does not specify a value, the Workload Fleet Manager (WFM) handles `valueFrom` and the default as described in [parameters](#top-level-attributes); it MUST NOT serialize an unresolved parameter as null or as a data type-specific empty value.
         rank: 30
         range: boolean
         required: false

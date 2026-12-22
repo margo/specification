@@ -1,0 +1,25 @@
+apiVersion: v1
+id: example
+metadata:
+  name: Example
+  version: "1.0"
+  catalog:
+    organization:
+      - name: Example
+deploymentProfiles:
+  - key: margo.org/deployment/example
+    id: example
+    components:
+      - name: app
+        properties:
+          repository: oci://example.com/app
+          revision: 1.0.0
+parameters:
+  hostname:
+    valueFrom:
+      device:
+        # Invalid: device.key is required.
+        required: true
+    targets:
+      - pointer: hostname
+        components: [app]

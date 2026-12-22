@@ -87,13 +87,21 @@ classes:
         rank: 10
       parameters:
         description: >-
-          Describes the configured parameters applied via the end-user.
+          Describes configured parameters and device-source references to apply to the deployment.
           Defined as a map where each key is the parameter name matching a parameter defined in the ApplicationDescription
           (e.g., `mysqlDatabase:`, `greeting:`, `idpName:`, `myAppEndpoint:`); unrecognized keys are ignored.
-          The map contains only resolved parameters. If a parameter has neither a user-provided value nor a default value in the ApplicationDescription,
-          the Workload Fleet Manager MUST omit it from the map and MUST NOT include it with a `null` or data type-specific empty value.
-          The client MUST apply only the parameters present in spec.parameters. The client MUST NOT set, clear, or carry forward a value from a previous 
-          deployment for any target not listed in spec.parameters, so the value packaged with the component applies. The client MUST set empty map (parameters: {}) if it doesn't receive any parameters.
+          The WFM MUST send a user-provided value without `valueFrom`. Otherwise, when `valueFrom` is defined in the ApplicationDescription,
+          the WFM MUST send the reference and any default `value` as a fallback. Without a user value or source, it MUST send the default if defined, or omit the parameter.
+          It MUST NOT serialize an unresolved parameter as `null` or a data type-specific empty value.
+          A parameter is applicable when at least one of its targets names a component in the selected deployment profile.
+          The client MUST ignore parameters with no applicable targets, and MUST apply a parameter only to its applicable targets.
+          Before deployment, the client MUST resolve each applicable `valueFrom` against the selected Workload Target's local install context.
+          An explicitly supplied empty string, zero, or false is a value, not an absent value.
+          If the key is missing, it MUST use the fallback if present; without a fallback it MUST fail if the source is required, or omit the parameter if optional.
+          An invalid value or unexpected type MUST cause a reported deployment failure, even when a fallback exists or the source is optional.
+          The client MUST apply only concrete resolved values. For omitted targets, it MUST NOT explicitly set or clear a value
+          and MUST NOT carry forward a previous deployment's override, so the packaged component value applies.
+          If there are no parameters, the WFM MUST provide an empty map (`parameters: {}`).
         range: Parameter
         required: true
         multivalued: true
@@ -419,23 +427,87 @@ classes:
         rank: 40
 
   Parameter:
-    description: A class representing a single parameter.
+    description: >-
+      A deployment parameter. At least one of `value` and `valueFrom` MUST be present.
+      When both are present, `value` is the fallback for a missing device key.
     rank: 60
+    any_of:
+      - slot_conditions:
+          value:
+            required: true
+      - slot_conditions:
+          valueFrom:
+            required: true
+    all_of:
+      - slot_conditions:
+          value:
+            any_of:
+              - range: boolean
+              - range: integer
+              - range: double
+              - range: string
+          valueFrom:
+            any_of:
+              - range: ValueFrom
     attributes:
       name:
         identifier: true
         required: true
         rank: 10
       value:
-        description: The value of the parameter.
-        required: true
+        description: >-
+          The resolved parameter value, or the fallback when `valueFrom` is present.
+          Accepted data types are string, integer, double, and boolean.
+        any_of:
+          - range: boolean
+          - range: integer
+          - range: double
+          - range: string
         rank: 20
+      valueFrom:
+        description: Source to resolve on the selected Workload Target before deployment.
+        range: ValueFrom
+        inlined: true
+        rank: 25
       targets:
         description: The targets associated with the parameter.
         range: Target
         multivalued: true
         required: true
         rank: 30
+
+  ValueFrom:
+    description: Source of a parameter value.
+    rank: 61
+    attributes:
+      device:
+        description: A value from the selected Workload Target's local install context.
+        range: DeviceValueSource
+        required: true
+        inlined: true
+        rank: 10
+
+  DeviceValueSource:
+    description: Reference to a value supplied by the selected Workload Target.
+    rank: 62
+    all_of:
+      - slot_conditions:
+          required:
+            any_of:
+              - range: boolean
+    attributes:
+      key:
+        description: The namespaced key in the selected Workload Target's local install context.
+        range: string
+        required: true
+        pattern: '^.+$'
+        rank: 10
+      required:
+        description: >-
+          Defaults to true. If the key is missing and no fallback value is defined,
+          deployment MUST fail when true and the parameter MUST be omitted when false.
+        range: boolean
+        rank: 20
 
   Target:
     description: A class representing a target for a parameter.

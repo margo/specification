@@ -40,6 +40,22 @@ parameters:
     targets:
     - pointer: global.config.appGreetingAddressee
       components: ["hello-world"]
+  hostname:
+    value: localhost
+    valueFrom:
+      device:
+        key: margo.cluster.hostname
+        required: false
+    targets:
+    - pointer: global.config.hostname
+      components: ["hello-world"]
+  requiredHostname:
+    valueFrom:
+      device:
+        key: margo.cluster.hostname
+    targets:
+    - pointer: global.config.requiredHostname
+      components: ["hello-world"]
 configuration:
   sections:
     - name: General Settings
