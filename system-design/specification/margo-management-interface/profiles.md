@@ -8,6 +8,8 @@ To ensure the workload fleet manager has the latest profile information, the wor
 
 In order to decouple the core specification from the individual deployment technology specifications, the workload fleet manager services are not expected to understand the reported profile characteristic schemas. Workload fleet manager services are only required to use the profile information to evaluate matching criteria defined in the `ApplicationDescription`. This decoupling allows deployment technology specifications to be updated or added without requiring workload fleet manager implementations to change.
 
+Device-sourced application parameter values are resolved from the Workload Target's [local install context](../workload-targets/workload-target-requirements.md#device-sourced-application-parameters), not from Profile characteristics. The install context is not reported through the Profile API.
+
 > **Note:** Margo cannot prevent workload fleet manager suppliers from tightly coupling their implementation to these schemas, but suppliers assume the risk introduced by tight coupling.
 
 ## Route and HTTP Methods

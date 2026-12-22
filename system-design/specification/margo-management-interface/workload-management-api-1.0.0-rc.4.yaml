@@ -781,19 +781,46 @@ components:
           description: Components of the parameter
     appParameterValue:
       type: object
-      description: Application Parameter Value
-      required: [value, targets]
+      description: >-
+        Application parameter with a concrete value, a device-source reference, or both.
+        When both are present, value is the fallback if the device key is missing.
+        Parameters without targets in the selected deployment profile are ignored rather than resolved.
+      required: [targets]
+      anyOf:
+        - required: [value]
+        - required: [valueFrom]
       properties:
         value:
-          # type: object
-          description: Value of the parameter
-          additionalProperties: true
+          type: [string, number, boolean]
+          description: Concrete value or fallback for a missing device key
           x-go-type: interface{}
+        valueFrom:
+          $ref: '#/components/schemas/ParameterValueFrom'
         targets:
           type: array
           items:
             $ref: '#/components/schemas/appParameterTarget'
           description: Targets of the parameter
+    ParameterValueFrom:
+      type: object
+      description: Source to resolve on the selected Workload Target
+      required: [device]
+      properties:
+        device:
+          $ref: '#/components/schemas/DeviceValueSource'
+    DeviceValueSource:
+      type: object
+      required: [key]
+      properties:
+        key:
+          type: string
+          minLength: 1
+          description: Namespaced key in the selected Workload Target's local install context
+        required:
+          type: boolean
+          default: true
+          description: >-
+            Whether deployment fails if the key is missing and no fallback is defined.
     appDeploymentParams:
       type: object
       description: Application Parameters
@@ -802,7 +829,7 @@ components:
     appDeploymentSpec:
       type: object
       description: Application Deployment specification
-      required: [applicationId, deploymentProfile]
+      required: [applicationId, deploymentProfile, parameters]
       patternProperties:
         '^x-[a-z][a-z0-9-]*-extensions$':
           type: object
@@ -826,4 +853,6 @@ components:
           description: Deployment profile
         parameters:
           $ref: '#/components/schemas/appDeploymentParams'
-          description: Parameters for the deployment
+          description: >-
+            Concrete parameters and device-source references for the deployment.
+            An empty parameter map MUST be provided when there are no parameters.

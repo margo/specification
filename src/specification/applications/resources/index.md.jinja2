@@ -1,9 +1,8 @@
 # Application Description
 
 The purpose of the Application Description is to enable an application's discovery, configuration, and deployment on Workload Targets.
-To deploy an application the end user specifies values for the [parameters](#defining-configurable-application-parameters) given in 
-an Application Description (e.g., through a UI of the WFM) to instantiate an `ApplicationDeployment`, 
-which defines the [desired state](../margo-management-interface/desired-state.md) for an application.
+To deploy an application, the WFM uses user-provided values, device-sourced values, and defaults for the [parameters](#defining-configurable-application-parameters) given in
+an Application Description to instantiate an `ApplicationDeployment`, which defines the [desired state](../margo-management-interface/desired-state.md) for an application.
 
 > **Note:** See the applicable [deployment technology specification](../../deployment-technology-specifications/registry.md) for details on any special guidelines and requirements for how Application Description properties are used with specific deployment technologies.
 
@@ -292,7 +291,7 @@ The expected properties for all OCI-based deployment technologies are indicated 
 
 To allow customizable configuration values when installing an application, the *application description*  defines the parameters and configuration sections giving the application vendor control over what can be configured when installing, or updating, an application. The [configuration](#configuration-attributes) section describes how the workload orchestration software vendor must display parameters to the user to allow them to specify the values. The [schema](#schema-attributes) section describes how the workload orchestration software vendor must validate the values provided by the user before the application is installed or updated.
 
-> **Note:** At this point the specification only deals with parameter values provided by the user as part of installing, or updating, the application. We anticipate parameter values to come from other sources, such as the Workload Target, in the future and not only from the user.
+Parameters may also refer to the selected Workload Target's [local install context](../workload-targets/workload-target-requirements.md#device-sourced-application-parameters) using `valueFrom`. Configuration schema rules apply to human input, not to values supplied by the Workload Target.
 
 {%- endif %}
 {%- endfor %}

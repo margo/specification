@@ -60,6 +60,40 @@ spec:
                       operator: In
                       values: ["ethernet", "bluetooth"]
     parameters:
+        hostname:
+            value: localhost
+            valueFrom:
+                device:
+                    key: margo.cluster.hostname
+                    required: false
+            targets:
+                - pointer: settings.hostname
+                  components:
+                    - digitron-orchestrator
+        requiredHostname:
+            valueFrom:
+                device:
+                    key: margo.cluster.hostname
+            targets:
+                - pointer: settings.requiredHostname
+                  components:
+                    - digitron-orchestrator
+        booleanFallback:
+            value: false
+            valueFrom:
+                device:
+                    key: example.boolean
+                    required: false
+            targets:
+                - pointer: settings.booleanFallback
+                  components:
+                    - digitron-orchestrator
+        numericValue:
+            value: 0
+            targets:
+                - pointer: settings.numericValue
+                  components:
+                    - digitron-orchestrator
         adminName:
             value: Some One
             targets:
